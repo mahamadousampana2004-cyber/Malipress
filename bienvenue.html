@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MaliPress – L'Info en Continu au Mali</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-lt: #243560;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --gris-4: #8892A4; --texte: #1B2A4A;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--blanc); color: var(--texte); }
+        h1,h2,h3 { font-family: 'Playfair Display', serif; }
+
+        /* BANDE DRAPEAU */
+        .flag-bar { display: flex; height: 5px; }
+        .flag-bar span { flex: 1; }
+        .fb-v { background: var(--vert); }
+        .fb-o { background: var(--or); }
+        .fb-r { background: var(--rouge); }
+
+        /* NAV */
+        .nav {
+            background: var(--blanc); border-bottom: 1px solid var(--gris-2);
+            padding: 0 3rem; display: flex; align-items: center;
+            justify-content: space-between; height: 70px;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 1px 8px rgba(27,42,74,0.06);
+        }
+        .nav-logo { display: flex; align-items: center; gap: 0.65rem; text-decoration: none; }
+        .logo-svg { width: 46px; height: 40px; }
+        .logo-name { display: flex; flex-direction: column; line-height: 1; }
+        .lm { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 800; color: var(--vert); }
+        .lp { font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 800; color: var(--marine); margin-top: -3px; }
+        .lt { font-size: 0.58rem; color: var(--gris-4); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 2px; }
+        .nav-btns { display: flex; gap: 0.75rem; }
+        .btn { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.55rem 1.3rem; border-radius: 8px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.875rem; font-weight: 600; text-decoration: none; cursor: pointer; border: none; transition: all 0.2s; }
+        .btn-outline { border: 1.5px solid var(--gris-3); color: var(--marine); background: transparent; }
+        .btn-outline:hover { border-color: var(--vert); color: var(--vert); }
+        .btn-solid { background: var(--vert); color: var(--blanc); }
+        .btn-solid:hover { background: var(--vert-dk); box-shadow: 0 3px 12px rgba(20,164,77,0.3); }
+
+        /* HERO */
+        .hero {
+            min-height: 90vh;
+            display: grid; grid-template-columns: 1fr 1fr;
+            align-items: center;
+            max-width: 1200px; margin: 0 auto;
+            padding: 4rem 2rem;
+            gap: 4rem;
+        }
+        .hero-left {}
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: var(--vert-lt); border: 1px solid rgba(20,164,77,0.2);
+            color: var(--vert-dk); font-size: 0.78rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            padding: 0.35rem 0.9rem; border-radius: 999px;
+            margin-bottom: 1.5rem;
+            animation: up 0.6s ease both;
+        }
+        .hero-title {
+            font-size: clamp(2.4rem, 5vw, 4rem);
+            line-height: 1.1; letter-spacing: -1.5px;
+            margin-bottom: 1.5rem; color: var(--marine);
+            animation: up 0.7s ease 0.1s both;
+        }
+        .hero-title .accent-vert { color: var(--vert); }
+        .hero-title .accent-or { color: var(--or-dk); }
+        .hero-sub {
+            font-size: 1.05rem; color: var(--gris-4);
+            line-height: 1.75; margin-bottom: 2.5rem;
+            max-width: 460px;
+            animation: up 0.7s ease 0.2s both;
+        }
+        .hero-cta {
+            display: flex; gap: 1rem; flex-wrap: wrap;
+            animation: up 0.7s ease 0.3s both;
+        }
+        .hero-cta .btn-lg { padding: 0.8rem 2rem; font-size: 1rem; }
+        .hero-stats {
+            display: flex; gap: 2.5rem; margin-top: 3rem;
+            padding-top: 2rem; border-top: 1px solid var(--gris-2);
+            animation: up 0.7s ease 0.4s both;
+        }
+        .h-stat .num { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 800; color: var(--marine); }
+        .h-stat .num .u { font-size: 1rem; color: var(--vert); }
+        .h-stat .lbl { font-size: 0.78rem; color: var(--gris-4); margin-top: 0.1rem; }
+
+        /* HERO RIGHT – image déco */
+        .hero-right {
+            position: relative;
+            animation: fadeIn 0.9s ease 0.3s both;
+        }
+        .hero-card-stack { position: relative; height: 420px; }
+        .hcard {
+            position: absolute; background: var(--blanc);
+            border-radius: 16px; padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(27,42,74,0.12);
+            border: 1px solid var(--gris-2);
+        }
+        .hcard-main {
+            width: 100%; top: 0; left: 0;
+            background: linear-gradient(135deg, var(--marine) 0%, var(--marine-lt) 100%);
+            color: white; height: 260px;
+            display: flex; flex-direction: column; justify-content: flex-end;
+        }
+        .hcard-main::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            border-radius: 16px;
+        }
+        .hcard-main .cat { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--or); margin-bottom: 0.5rem; }
+        .hcard-main .title { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; line-height: 1.3; margin-bottom: 0.75rem; }
+        .hcard-main .price { font-size: 1.4rem; font-weight: 800; color: var(--or); }
+        .flag-pill {
+            display: flex; gap: 3px; position: absolute; top: 1.25rem; right: 1.25rem;
+        }
+        .fp { width: 8px; height: 24px; border-radius: 2px; }
+        .fp-v { background: var(--vert); }
+        .fp-o { background: var(--or); }
+        .fp-r { background: var(--rouge); }
+
+        .hcard-sm-1 {
+            width: 200px; bottom: 60px; right: -20px;
+            border-left: 4px solid var(--vert);
+        }
+        .hcard-sm-1 .icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .hcard-sm-1 .lbl { font-size: 0.75rem; color: var(--gris-4); }
+        .hcard-sm-1 .val { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--vert); }
+
+        .hcard-sm-2 {
+            width: 180px; bottom: -20px; left: 20px;
+            border-left: 4px solid var(--or-dk);
+        }
+        .hcard-sm-2 .icon { font-size: 1.5rem; margin-bottom: 0.5rem; }
+        .hcard-sm-2 .lbl { font-size: 0.75rem; color: var(--gris-4); }
+        .hcard-sm-2 .val { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--or-dk); }
+
+        /* BANDE COULEURS */
+        .color-strip {
+            display: flex; height: 8px;
+            margin: 2rem 0;
+            border-radius: 999px;
+            overflow: hidden;
+            max-width: 80px;
+        }
+        .color-strip span { flex: 1; }
+
+        /* CATEGORIES */
+        .cats-section { background: var(--gris-1); padding: 5rem 2rem; }
+        .cats-inner { max-width: 1200px; margin: 0 auto; }
+        .section-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--vert); margin-bottom: 0.5rem; }
+        .section-title { font-size: clamp(1.6rem, 3.5vw, 2.4rem); color: var(--marine); letter-spacing: -0.5px; margin-bottom: 0.75rem; }
+        .section-sub { color: var(--gris-4); font-size: 0.95rem; margin-bottom: 2.5rem; max-width: 500px; line-height: 1.7; }
+        .cats-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
+        .cat-card {
+            background: var(--blanc); border: 1.5px solid var(--gris-2);
+            border-radius: 14px; padding: 1.5rem 1rem;
+            text-align: center; text-decoration: none; color: var(--texte);
+            transition: all 0.2s; display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+        }
+        .cat-card:hover { border-color: var(--vert); transform: translateY(-3px); box-shadow: 0 6px 20px rgba(20,164,77,0.1); }
+        .cat-icon { font-size: 2rem; }
+        .cat-name { font-size: 0.85rem; font-weight: 700; color: var(--marine); }
+        .cat-count { font-size: 0.72rem; color: var(--gris-4); }
+
+        /* FEATURES */
+        .features-section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+        @media(max-width:768px){ .features-grid { grid-template-columns:1fr; } }
+        .feat {
+            background: var(--blanc); border: 1px solid var(--gris-2);
+            border-radius: 14px; padding: 2rem;
+            position: relative; overflow: hidden;
+            transition: box-shadow 0.2s;
+        }
+        .feat:hover { box-shadow: var(--ombre-md); }
+        .feat::after {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 3px;
+        }
+        .feat:nth-child(1)::after { background: var(--vert); }
+        .feat:nth-child(2)::after { background: var(--or); }
+        .feat:nth-child(3)::after { background: var(--rouge); }
+        .feat:nth-child(4)::after { background: var(--vert); }
+        .feat:nth-child(5)::after { background: var(--or); }
+        .feat:nth-child(6)::after { background: var(--rouge); }
+        .feat-icon { font-size: 2.2rem; margin-bottom: 1rem; }
+        .feat-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--marine); }
+        .feat-desc { font-size: 0.85rem; color: var(--gris-4); line-height: 1.65; }
+
+        /* STEPS */
+        .steps-section { background: var(--marine); padding: 5rem 2rem; }
+        .steps-inner { max-width: 1100px; margin: 0 auto; }
+        .steps-inner .section-label { color: var(--or); }
+        .steps-inner .section-title { color: var(--blanc); }
+        .steps-inner .section-sub { color: rgba(255,255,255,0.55); }
+        .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 2.5rem; }
+        @media(max-width:900px){ .steps-grid { grid-template-columns: 1fr 1fr; } }
+        .step { display: flex; flex-direction: column; gap: 1rem; }
+        .step-num {
+            width: 48px; height: 48px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 800;
+        }
+        .step:nth-child(1) .step-num { background: var(--vert); color: white; }
+        .step:nth-child(2) .step-num { background: var(--or); color: var(--marine); }
+        .step:nth-child(3) .step-num { background: var(--rouge); color: white; }
+        .step:nth-child(4) .step-num { background: rgba(255,255,255,0.1); color: white; border: 1px solid rgba(255,255,255,0.2); }
+        .step-title { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: white; }
+        .step-desc { font-size: 0.85rem; color: rgba(255,255,255,0.55); line-height: 1.65; }
+
+        /* CTA FINALE */
+        .cta-section {
+            padding: 6rem 2rem;
+            background: linear-gradient(135deg, var(--vert-lt) 0%, var(--blanc) 60%);
+            border-top: 1px solid rgba(20,164,77,0.15);
+            text-align: center;
+        }
+        .cta-flag { display: flex; justify-content: center; gap: 6px; margin-bottom: 1.5rem; }
+        .cf { width: 12px; height: 36px; border-radius: 3px; }
+        .cf-v { background: var(--vert); }
+        .cf-o { background: var(--or); }
+        .cf-r { background: var(--rouge); }
+        .cta-title { font-size: clamp(1.8rem, 4vw, 3rem); color: var(--marine); letter-spacing: -1px; margin-bottom: 0.75rem; }
+        .cta-sub { color: var(--gris-4); font-size: 1rem; margin-bottom: 2.5rem; }
+        .cta-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+        /* FOOTER */
+        footer { background: var(--marine); padding: 2rem; text-align: center; }
+        .footer-row { display: flex; align-items: center; justify-content: space-between; max-width: 1200px; margin: 0 auto; flex-wrap: wrap; gap: 1rem; }
+        .footer-brand { display: flex; gap: 0; }
+        .fm { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:800; color:var(--vert); }
+        .fp2{ font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:800; color:white; }
+        .footer-links { display: flex; gap: 1.5rem; }
+        .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.8rem; }
+        .footer-links a:hover { color: var(--or); }
+        .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.4); }
+
+        @keyframes up { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+        @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+        @media(max-width:900px){
+            .hero { grid-template-columns: 1fr; gap: 2rem; min-height: auto; }
+            .hero-right { display: none; }
+            .nav { padding: 0 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="flag-bar"><span class="fb-v"></span><span class="fb-o"></span><span class="fb-r"></span></div>
+
+<!-- NAV -->
+<nav class="nav">
+    <a href="{{ url_for('bienvenue') }}" class="nav-logo">
+        <svg class="logo-svg" viewBox="0 0 88 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M44 10 C50 6,62 4,70 12 C76 18,74 28,66 32 L50 38 L44 10Z" fill="#14A44D"/>
+            <path d="M44 10 L20 4 L30 20 L44 10Z" fill="#14A44D"/>
+            <path d="M44 14 L16 14 L26 26 L44 18Z" fill="#FCD116"/>
+            <path d="M44 20 L14 22 L24 34 L44 26Z" fill="#CE1126"/>
+            <path d="M50 38 L66 32 L60 52 L44 54Z" fill="#1B2A4A"/>
+            <rect x="34" y="36" width="20" height="26" rx="2" fill="#1B2A4A" opacity="0.9"/>
+            <rect x="37" y="40" width="14" height="2" rx="1" fill="white" opacity="0.7"/>
+            <rect x="37" y="44" width="11" height="2" rx="1" fill="white" opacity="0.5"/>
+            <rect x="37" y="48" width="13" height="2" rx="1" fill="white" opacity="0.5"/>
+            <circle cx="68" cy="14" r="7" fill="#14A44D"/>
+            <circle cx="70" cy="12" r="2" fill="white"/>
+            <circle cx="70.5" cy="11.5" r="1" fill="#1B2A4A"/>
+            <path d="M74 16 L80 14 L74 18Z" fill="#FCD116"/>
+        </svg>
+        <div class="logo-name">
+            <div style="display:flex"><span class="lm">MALI</span><span class="lp">PRESS</span></div>
+            <span class="lt">La Marketplace du Mali</span>
+        </div>
+    </a>
+    <div class="nav-btns">
+        <a href="{{ url_for('login') }}" class="btn btn-outline">Connexion</a>
+        <a href="{{ url_for('inscription') }}" class="btn btn-solid">S'inscrire gratuitement</a>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section>
+    <div class="hero">
+        <div class="hero-left">
+            <div class="hero-tag">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="var(--vert)"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+                🇲🇱 La marketplace #1 du Mali
+            </div>
+            <h1 class="hero-title">
+                Vendez & Achetez<br>
+                <span class="accent-vert">au cœur du Mali</span><br>
+                <span class="accent-or">simplement</span>
+            </h1>
+            <p class="hero-sub">
+                MaliPress réunit vendeurs, prestataires et acheteurs sur une plateforme unique. Publiez vos produits, trouvez des services, développez votre commerce.
+            </p>
+            <div class="hero-cta">
+                <a href="{{ url_for('inscription') }}" class="btn btn-solid btn-lg">Démarrer gratuitement →</a>
+                <a href="{{ url_for('index') }}" class="btn btn-outline btn-lg">Explorer la marketplace</a>
+            </div>
+            <div class="hero-stats">
+                <div class="h-stat"><div class="num">100<span class="u">%</span></div><div class="lbl">Made in Mali</div></div>
+                <div class="h-stat"><div class="num">Gratuit</div><div class="lbl">Pour commencer</div></div>
+                <div class="h-stat"><div class="num">24<span class="u">/7</span></div><div class="lbl">Disponible</div></div>
+            </div>
+        </div>
+
+        <!-- DÉCO DROITE -->
+        <div class="hero-right">
+            <div class="hero-card-stack">
+                <div class="hcard hcard-main">
+                    <div class="flag-pill"><div class="fp fp-v"></div><div class="fp fp-o"></div><div class="fp fp-r"></div></div>
+                    <div style="position:relative;z-index:1;">
+                        <div class="cat">⭐ Annonce Premium</div>
+                        <div class="title">Samsung Galaxy A55 · Bamako Centre</div>
+                        <div class="price">185 000 FCFA</div>
+                    </div>
+                </div>
+                <div class="hcard hcard-sm-1">
+                    <div class="icon">💬</div>
+                    <div class="lbl">Messages reçus</div>
+                    <div class="val">+24 aujourd'hui</div>
+                </div>
+                <div class="hcard hcard-sm-2">
+                    <div class="icon">👁</div>
+                    <div class="lbl">Vues cette semaine</div>
+                    <div class="val">1 248 vues</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CATÉGORIES -->
+<section class="cats-section">
+    <div class="cats-inner">
+        <div class="section-label">Parcourir par catégorie</div>
+        <h2 class="section-title">Tout ce dont vous avez besoin</h2>
+        <p class="section-sub">Des milliers d'annonces dans toutes les catégories, partout au Mali.</p>
+        <div class="cats-grid">
+            {% for cat, icon in [('Électronique','📱'),('Vêtements','👗'),('Alimentation','🥗'),('Immobilier','🏠'),('Services','🔧'),('Artisanat','🎨'),('Agriculture','🌾'),('Autre','📦')] %}
+            <a href="{{ url_for('recherche') }}?categorie={{ cat }}" class="cat-card">
+                <div class="cat-icon">{{ icon }}</div>
+                <div class="cat-name">{{ cat }}</div>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+    <div class="section-label">Pourquoi MaliPress</div>
+    <h2 class="section-title">Une plateforme pensée pour le Mali</h2>
+    <p class="section-sub">Chaque fonctionnalité est conçue pour répondre aux besoins réels des commerçants maliens.</p>
+    <div class="features-grid">
+        <div class="feat"><div class="feat-icon">🛒</div><div class="feat-title">Marketplace Complète</div><div class="feat-desc">Photos, descriptions et prix. Vos annonces visibles immédiatement par tous les visiteurs du Mali.</div></div>
+        <div class="feat"><div class="feat-icon">💬</div><div class="feat-title">Messagerie Directe</div><div class="feat-desc">Discutez avec acheteurs et vendeurs en temps réel, sans quitter la plateforme.</div></div>
+        <div class="feat"><div class="feat-icon">⭐</div><div class="feat-title">Avis & Confiance</div><div class="feat-desc">Système de notation pour construire votre réputation. La confiance, ça se gagne.</div></div>
+        <div class="feat"><div class="feat-icon">👑</div><div class="feat-title">Compte Premium</div><div class="feat-desc">Publications illimitées, positionnement prioritaire et badge doré pour seulement 5 000 FCFA/mois.</div></div>
+        <div class="feat"><div class="feat-icon">📱</div><div class="feat-title">Paiement Mobile</div><div class="feat-desc">Orange Money, Wave, Moov. Pas besoin de carte bancaire pour s'abonner.</div></div>
+        <div class="feat"><div class="feat-icon">📍</div><div class="feat-title">Partout au Mali</div><div class="feat-desc">Bamako, Sikasso, Ségou, Mopti, Gao… trouvez ou vendez dans votre ville.</div></div>
+    </div>
+</section>
+
+<!-- STEPS -->
+<section class="steps-section">
+    <div class="steps-inner">
+        <div class="section-label">Comment ça marche</div>
+        <h2 class="section-title" style="color:white;">Lancez-vous en 4 étapes</h2>
+        <p class="section-sub">Simple comme un coup de fil.</p>
+        <div class="steps-grid">
+            <div class="step"><div class="step-num">1</div><div><div class="step-title">Créez votre compte</div><div class="step-desc">Inscription gratuite avec votre numéro de téléphone. En moins de 2 minutes.</div></div></div>
+            <div class="step"><div class="step-num">2</div><div><div class="step-title">Publiez vos annonces</div><div class="step-desc">Ajoutez photo, description et prix. Visible immédiatement dans toute la plateforme.</div></div></div>
+            <div class="step"><div class="step-num">3</div><div><div class="step-title">Recevez des clients</div><div class="step-desc">Les acheteurs vous contactent via la messagerie intégrée. Concluez vos affaires.</div></div></div>
+            <div class="step"><div class="step-num">4</div><div><div class="step-title">Passez Premium</div><div class="step-desc">Débloquez les publications illimitées et le positionnement prioritaire.</div></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="cta-flag"><div class="cf cf-v"></div><div class="cf cf-o"></div><div class="cf cf-r"></div></div>
+    <h2 class="cta-title">Prêt à développer votre business ?</h2>
+    <p class="cta-sub">Rejoignez les commerçants maliens sur MaliPress. C'est gratuit.</p>
+    <div class="cta-btns">
+        <a href="{{ url_for('inscription') }}" class="btn btn-solid btn-lg">Créer mon compte gratuit</a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline btn-lg" style="background:white;">Explorer les annonces →</a>
+    </div>
+</section>
+
+<footer>
+    <div class="footer-row">
+        <div class="footer-brand"><span class="fm">MALI</span><span class="fp2">PRESS</span></div>
+        <div class="footer-links">
+            <a href="{{ url_for('index') }}">Marketplace</a>
+            <a href="{{ url_for('inscription') }}">S'inscrire</a>
+            <a href="{{ url_for('login') }}">Connexion</a>
+        </div>
+        <div class="footer-copy">© 2024 MaliPress · Fait au 🇲🇱 Mali</div>
+    </div>
+</footer>
+</body>
+</html>

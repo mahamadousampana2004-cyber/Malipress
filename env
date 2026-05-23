@@ -1,0 +1,36 @@
+# ============================================================
+# MaliPress - Fichier de configuration (.env)
+# Renommez ce fichier en ".env" à la racine du projet
+# ============================================================
+
+# --- Clé secrète Flask (CHANGEZ cette valeur en production !) ---
+FLASK_SECRET_KEY=malipress-super-secret-key-changez-moi-2024
+
+# --- Dossier des uploads ---
+UPLOAD_FOLDER=static/uploads
+
+# --- Mode debug (False en production) ---
+FLASK_DEBUG=True
+
+# --- Base de données ---
+DATABASE_URL=sqlite:///malipress.db
+
+# --- Google OAuth2 (Optionnel - pour le login avec Google) ---
+# 1. Allez sur https://console.cloud.google.com/
+# 2. Créez un projet > APIs & Services > Credentials > OAuth 2.0
+# 3. URI de redirection autorisée : http://localhost:5000/authorize/google
+GOOGLE_CLIENT_ID=VOTRE_CLIENT_ID_GOOGLE_ICI
+GOOGLE_CLIENT_SECRET=VOTRE_SECRET_GOOGLE_ICI
+
+# --- Orange Money (Simulation) ---
+ORANGE_CLIENT_ID=cg-2.3.4.5-12345678
+ORANGE_SECRET_KEY=abcdef
+ORANGE_ID=812345678
+
+# --- Moov Money (Simulation) ---
+MOOV_ID=987654321
+MOOV_SECRET=cg-1.2.3.4-5987654321
+
+# --- Wave (Simulation) ---
+WAVE_ID=12345678
+WAVE_SECRET=cg-1.2.3.4-5

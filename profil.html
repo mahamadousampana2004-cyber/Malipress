@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+{% block title %}{{ vendeur['nom'] }} – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.profile-hero {
+    background:linear-gradient(135deg, var(--surface) 0%, var(--marine-2) 100%);
+    border:1px solid var(--border);
+    border-radius:20px;
+    padding:2.5rem;
+    display:flex; align-items:center; gap:2rem;
+    margin-bottom:2rem;
+    position:relative; overflow:hidden;
+}
+.profile-hero.premium-hero { border-color:rgba(200,146,42,0.4); }
+.profile-hero::before {
+    content:'';
+    position:absolute; top:0; left:0; right:0; height:3px;
+    background:linear-gradient(90deg, var(--vert), var(--or), var(--vert-lt));
+}
+.profile-hero.premium-hero::before { background:linear-gradient(90deg, var(--or), var(--or-lt), var(--or)); }
+.profile-avatar-lg { width:110px; height:110px; border-radius:50%; object-fit:cover; border:3px solid var(--border); flex-shrink:0; }
+.profile-avatar-lg.premium { border-color:var(--or); box-shadow:0 0 0 5px rgba(200,146,42,0.15); }
+.profile-meta { flex:1; }
+.profile-name-lg { font-size:1.8rem; font-weight:800; letter-spacing:-0.5px; margin-bottom:0.35rem; }
+.profile-tags { display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem; }
+.profile-tag { font-size:0.78rem; font-weight:600; padding:0.2rem 0.65rem; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.1); color:rgba(247,244,238,0.7); }
+.profile-stats { display:flex; gap:2rem; }
+.p-stat { text-align:center; }
+.p-stat .num { font-family:'Syne',sans-serif; font-size:1.4rem; font-weight:800; color:var(--or-lt); }
+.p-stat .lbl { font-size:0.72rem; color:var(--muted); }
+
+.profile-actions-hero { display:flex; flex-direction:column; gap:0.5rem; }
+
+/* TABS */
+.tabs { display:flex; gap:0.25rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+.tab { padding:0.65rem 1.25rem; font-size:0.875rem; font-weight:600; color:var(--muted); text-decoration:none; border-bottom:2px solid transparent; transition:all 0.2s; }
+.tab:hover { color:var(--blanc); }
+.tab.active { color:var(--or-lt); border-bottom-color:var(--or-lt); }
+
+.products-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:1.25rem; }
+.mini-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; text-decoration:none; color:inherit; display:flex; flex-direction:column; transition:all 0.25s; }
+.mini-card:hover { transform:translateY(-3px); border-color:rgba(200,146,42,0.25); }
+.mini-img { height:140px; background:var(--surface2); overflow:hidden; }
+.mini-img img { width:100%; height:100%; object-fit:cover; }
+.mini-img .no-img { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:2.5rem; opacity:0.25; }
+.mini-body { padding:0.75rem; }
+.mini-name { font-weight:600; font-size:0.85rem; margin-bottom:0.25rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.mini-price { font-family:'Syne',sans-serif; font-size:0.9rem; font-weight:800; color:var(--or-lt); }
+
+/* AVIS */
+.avis-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem; margin-bottom:1rem; }
+.avis-header-row { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem; }
+.avis-author { font-weight:600; font-size:0.875rem; }
+.avis-stars { color:var(--or-lt); }
+.avis-date { font-size:0.75rem; color:var(--muted); }
+.avis-text { color:rgba(247,244,238,0.7); font-size:0.875rem; line-height:1.6; }
+
+.rating-summary {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:1.5rem; display:flex; align-items:center; gap:2rem;
+    margin-bottom:1.5rem;
+}
+.rating-big { text-align:center; }
+.rating-big .num { font-family:'Syne',sans-serif; font-size:3.5rem; font-weight:800; color:var(--or-lt); line-height:1; }
+.rating-big .stars { font-size:1.2rem; color:var(--or-lt); }
+.rating-big .count { font-size:0.78rem; color:var(--muted); margin-top:0.25rem; }
+
+.avis-form-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.5rem; }
+.stars-input-row { display:flex; flex-direction:row-reverse; justify-content:flex-end; gap:0.5rem; margin-bottom:1rem; }
+.star-r { display:none; }
+.star-l { font-size:1.8rem; cursor:pointer; opacity:0.35; transition:all 0.15s; }
+.stars-input-row:hover .star-l { opacity:0.35; }
+.star-l:hover, .star-l:hover ~ .star-l { opacity:1; color:var(--or-lt); }
+.star-r:checked ~ .star-l { opacity:1; color:var(--or-lt); }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- HERO PROFIL -->
+<div class="profile-hero {% if vendeur['statut'] == 'Premium' %}premium-hero{% endif %}">
+    <img
+        src="{{ url_for('static', filename='uploads/' + (vendeur['photo_profil'] or 'default_user.png')) }}"
+        alt="{{ vendeur['nom'] }}"
+        class="profile-avatar-lg {% if vendeur['statut'] == 'Premium' %}premium{% endif %}"
+        onerror="this.src='https://ui-avatars.com/api/?name={{ vendeur['nom']|urlencode }}&background=1E2330&color=C8922A&size=110'">
+
+    <div class="profile-meta">
+        <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+            <h1 class="profile-name-lg">{{ vendeur['nom'] }}</h1>
+            {% if vendeur['statut'] == 'Premium' %}<span class="badge badge-premium">★ Premium</span>{% endif %}
+        </div>
+        <div class="profile-tags">
+            <span class="profile-tag">{{ vendeur['role'] }}</span>
+            {% if vendeur['metier'] %}<span class="profile-tag">{{ vendeur['metier'] }}</span>{% endif %}
+            {% if vendeur['ville'] %}<span class="profile-tag">📍 {{ vendeur['ville'] }}</span>{% endif %}
+        </div>
+        <div class="profile-stats">
+            <div class="p-stat">
+                <div class="num">{{ produits|length }}</div>
+                <div class="lbl">Annonces</div>
+            </div>
+            <div class="p-stat">
+                <div class="num">{{ avis|length }}</div>
+                <div class="lbl">Avis</div>
+            </div>
+            {% if note_moyenne %}
+            <div class="p-stat">
+                <div class="num">{{ note_moyenne }}</div>
+                <div class="lbl">Note /5</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if session.get('id') and session['id'] != vendeur['id'] %}
+    <div class="profile-actions-hero">
+        <a href="{{ url_for('chat', destinataire_id=vendeur['id']) }}" class="btn btn-primary">💬 Contacter</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+    <a href="#produits" class="tab active" id="tab-produits">Annonces ({{ produits|length }})</a>
+    <a href="#avis" class="tab" id="tab-avis">Avis ({{ avis|length }})</a>
+</div>
+
+<!-- PRODUITS -->
+<div id="section-produits">
+    {% if produits %}
+    <div class="products-grid">
+        {% for p in produits %}
+        <a href="{{ url_for('details_produit', id=p['id']) }}" class="mini-card">
+            <div class="mini-img">
+                {% if p['image'] and p['image'] != 'default.png' %}
+                    <img src="{{ url_for('static', filename=p['image']) }}" alt="{{ p['nom_produit'] }}" loading="lazy">
+                {% else %}
+                    <div class="no-img">📦</div>
+                {% endif %}
+            </div>
+            <div class="mini-body">
+                <div class="mini-name">{{ p['nom_produit'] }}</div>
+                <div class="mini-price">{{ "{:,}".format(p['prix']).replace(',', ' ') }} FCFA</div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p style="color:var(--muted);text-align:center;padding:3rem 0;">Ce vendeur n'a pas encore d'annonces.</p>
+    {% endif %}
+</div>
+
+<!-- AVIS -->
+<div id="section-avis" style="display:none;">
+    {% if note_moyenne %}
+    <div class="rating-summary">
+        <div class="rating-big">
+            <div class="num">{{ note_moyenne }}</div>
+            <div class="stars">{% for i in range(note_moyenne|round|int) %}★{% endfor %}</div>
+            <div class="count">{{ avis|length }} avis</div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if avis %}
+        {% for a in avis %}
+        <div class="avis-card">
+            <div class="avis-header-row">
+                <div class="avis-author">{{ a['auteur_nom'] }}</div>
+                <div>
+                    <div class="avis-stars">{{ '★' * a['note'] }}{{ '☆' * (5 - a['note']) }}</div>
+                    <div class="avis-date">{{ a['date_publi'][:10] if a.get('date_publi') else '' }}</div>
+                </div>
+            </div>
+            {% if a['commentaire'] %}<div class="avis-text">{{ a['commentaire'] }}</div>{% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+        <p style="color:var(--muted);text-align:center;padding:2rem 0;">Aucun avis pour l'instant.</p>
+    {% endif %}
+
+    {% if session.get('id') and session['id'] != vendeur['id'] %}
+    <div class="avis-form-card" style="margin-top:1.5rem;">
+        <h3 style="font-size:1rem;margin-bottom:1rem;">Laisser un avis</h3>
+        <form method="POST" action="{{ url_for('soumettre_avis', vendeur_id=vendeur['id']) }}">
+            <div class="form-group">
+                <label>Votre note</label>
+                <div class="stars-input-row">
+                    {% for i in [5,4,3,2,1] %}
+                    <input type="radio" name="note" id="pstar{{ i }}" value="{{ i }}" class="star-r">
+                    <label for="pstar{{ i }}" class="star-l">★</label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Commentaire</label>
+                <textarea name="commentaire" class="form-control" rows="3" placeholder="Partagez votre expérience…"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Publier l'avis</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', function(e) {
+        e.preventDefault();
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+        const target = this.id.replace('tab-', '');
+        document.getElementById('section-produits').style.display = target === 'produits' ? '' : 'none';
+        document.getElementById('section-avis').style.display = target === 'avis' ? '' : 'none';
+    });
+});
+</script>
+{% endblock %}

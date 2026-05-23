@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Connexion – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.auth-wrap {
+    min-height: calc(100vh - 64px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+}
+.auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    width: 100%; max-width: 440px;
+    padding: 2.5rem;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.4);
+}
+.auth-header { text-align: center; margin-bottom: 2rem; }
+.auth-logo { font-family:'Syne',sans-serif; font-size:1.6rem; font-weight:800; color:var(--or-lt); }
+.auth-logo span { color: var(--texte); }
+.auth-title { font-size:1.5rem; margin-top:1.5rem; margin-bottom:0.35rem; }
+.auth-sub { color: var(--muted); font-size:0.875rem; }
+.divider { display:flex; align-items:center; gap:0.75rem; margin:1.5rem 0; }
+.divider::before,.divider::after { content:''; flex:1; height:1px; background:var(--border); }
+.divider span { color:var(--muted); font-size:0.78rem; white-space:nowrap; }
+.btn-google {
+    width:100%; display:flex; align-items:center; justify-content:center; gap:0.75rem;
+    padding:0.65rem; border-radius:8px; background:var(--surface2);
+    border:1px solid var(--border); color:var(--blanc);
+    font-family:'DM Sans',sans-serif; font-size:0.9rem; font-weight:500;
+    text-decoration:none; transition:all 0.2s;
+}
+.btn-google:hover { background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.2); }
+.submit-btn { width:100%; padding:0.75rem; font-size:0.95rem; justify-content:center; }
+.auth-footer { text-align:center; margin-top:1.5rem; font-size:0.875rem; color:var(--muted); }
+.auth-footer a { color:var(--or-lt); text-decoration:none; font-weight:600; }
+.auth-footer a:hover { text-decoration:underline; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="auth-logo">Mali<span>Press</span></div>
+            <h1 class="auth-title">Bon retour 👋</h1>
+            <p class="auth-sub">Connectez-vous à votre compte</p>
+        </div>
+
+        <!-- Google Login -->
+        <a href="{{ url_for('login_google') }}" class="btn-google">
+            <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Continuer avec Google
+        </a>
+
+        <div class="divider"><span>ou avec votre numéro</span></div>
+
+        <form method="POST">
+            <div class="form-group">
+                <label>Numéro de téléphone</label>
+                <input type="text" name="telephone" class="form-control" placeholder="ex: 76123456" required autofocus>
+            </div>
+            <div class="form-group">
+                <label>Mot de passe</label>
+                <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+            </div>
+            <button type="submit" class="btn btn-primary submit-btn">Se connecter →</button>
+        </form>
+
+        <div class="auth-footer">
+            Pas encore de compte ? <a href="{{ url_for('inscription') }}">S'inscrire gratuitement</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

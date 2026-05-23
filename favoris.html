@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Mes Favoris – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+.page-header span { color: var(--muted); font-size: 1rem; font-weight: 400; }
+
+.fav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 1.5rem; }
+
+.fav-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+}
+.fav-card:hover { transform: translateY(-4px); border-color: rgba(200,146,42,0.3); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+
+.fav-img { height: 180px; overflow: hidden; background: var(--surface2); }
+.fav-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+.fav-card:hover .fav-img img { transform: scale(1.05); }
+.fav-img .no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 3rem; opacity: 0.2; }
+
+.fav-body { padding: 1rem; }
+.fav-cat { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 0.35rem; }
+.fav-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 0.4rem; }
+.fav-price { color: var(--or-lt); font-family: 'Playfair Display', serif; font-weight: 800; font-size: 1.05rem; }
+
+.fav-actions {
+    display: flex; gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--border);
+}
+.fav-actions a { flex: 1; justify-content: center; font-size: 0.8rem; }
+
+.remove-btn {
+    position: absolute; top: 10px; right: 10px;
+    background: rgba(15,17,23,0.75); border: none; border-radius: 8px;
+    width: 32px; height: 32px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; font-size: 0.9rem; color: #f88;
+    text-decoration: none; transition: all 0.2s;
+    z-index: 2;
+}
+.remove-btn:hover { background: rgba(192,57,43,0.4); }
+
+.empty-state {
+    text-align: center; padding: 5rem 2rem;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+}
+.empty-state .icon { font-size: 4rem; margin-bottom: 1rem; opacity: 0.3; }
+.empty-state h3 { font-size: 1.2rem; margin-bottom: 0.5rem; }
+.empty-state p { color: var(--muted); margin-bottom: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Mes Favoris <span>({{ favoris|length }})</span></h1>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">← Explorer les annonces</a>
+</div>
+
+{% if favoris %}
+<div class="fav-grid">
+    {% for p in favoris %}
+    <div class="fav-card">
+        <!-- Bouton retirer -->
+        <a href="{{ url_for('supprimer_favori', produit_id=p['id']) }}"
+           class="remove-btn" title="Retirer des favoris"
+           onclick="return confirm('Retirer ce produit des favoris ?')">✕</a>
+
+        <!-- Image -->
+        <div class="fav-img">
+            {% if p['image'] and p['image'] != 'default.png' %}
+                <img src="{{ url_for('static', filename=p['image']) }}" alt="{{ p['nom_produit'] }}" loading="lazy">
+            {% else %}
+                <div class="no-img">📦</div>
+            {% endif %}
+        </div>
+
+        <!-- Body -->
+        <div class="fav-body">
+            <div class="fav-cat">{{ p.get('categorie') or 'Général' }}</div>
+            <div class="fav-name">{{ p['nom_produit'] }}</div>
+            <div class="fav-price">{{ "{:,}".format(p['prix']).replace(',', ' ') }} FCFA</div>
+        </div>
+
+        <!-- Actions -->
+        <div class="fav-actions">
+            <a href="{{ url_for('details_produit', id=p['id']) }}" class="btn btn-ghost btn-sm">👁 Voir</a>
+            <a href="{{ url_for('supprimer_favori', produit_id=p['id']) }}" class="btn btn-danger btn-sm" onclick="return confirm('Retirer ?')">🗑 Retirer</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <div class="icon">❤️</div>
+    <h3>Aucun favori pour l'instant</h3>
+    <p>Explorez la marketplace et cliquez sur ♡ pour sauvegarder les annonces qui vous intéressent.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Explorer les annonces</a>
+</div>
+{% endif %}
+{% endblock %}

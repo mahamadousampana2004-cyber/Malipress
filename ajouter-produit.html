@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+{% block title %}Publier une annonce – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.page-wrap { max-width: 700px; margin: 0 auto; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+.page-header p { color: var(--muted); margin-top: 0.35rem; }
+
+.form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+}
+
+/* QUOTA BANNER */
+.quota-banner {
+    display: flex; align-items: center; gap: 1rem;
+    background: rgba(200,146,42,0.08);
+    border: 1px solid rgba(200,146,42,0.25);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.75rem;
+    font-size: 0.875rem;
+}
+.quota-banner .icon { font-size: 1.4rem; flex-shrink: 0; }
+.quota-banner strong { color: var(--or-lt); }
+.quota-banner a { color: var(--or-lt); font-weight: 600; text-decoration: none; }
+
+/* IMAGE UPLOAD */
+.image-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+.image-upload-area:hover { border-color: var(--or); background: rgba(200,146,42,0.04); }
+.image-upload-area.has-image { padding: 0; border-style: solid; }
+.upload-icon { font-size: 2.5rem; margin-bottom: 0.75rem; opacity: 0.4; }
+.upload-text { font-size: 0.875rem; color: var(--muted); }
+.upload-text strong { display: block; color: var(--texte); margin-bottom: 0.25rem; }
+.image-upload-area input[type="file"] {
+    position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+#img-preview {
+    width: 100%; max-height: 280px; object-fit: cover;
+    border-radius: 12px; display: none;
+}
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media(max-width:600px){ .row-2 { grid-template-columns: 1fr; } }
+
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.form-actions .btn { flex: 1; justify-content: center; }
+
+/* CATEGORIES */
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-bottom: 0.25rem; }
+@media(max-width:500px){ .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+.cat-radio { display: none; }
+.cat-label {
+    display: flex; flex-direction: column; align-items: center; gap: 0.3rem;
+    padding: 0.75rem 0.5rem;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.75rem; font-weight: 600;
+    text-align: center;
+    transition: all 0.2s;
+}
+.cat-label .cat-ico { font-size: 1.4rem; }
+.cat-radio:checked + .cat-label { border-color: var(--or); background: rgba(200,146,42,0.1); color: var(--or-lt); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Publier une annonce</h1>
+        <p>Votre produit sera visible par tous les visiteurs de MaliPress</p>
+    </div>
+
+    {% if statut != 'Premium' %}
+    <div class="quota-banner">
+        <span class="icon">ℹ️</span>
+        <div>
+            Compte <strong>Gratuit</strong> · Limite de <strong>5 publications par mois</strong>.
+            <a href="{{ url_for('paiement') }}">Passez Premium</a> pour publier sans limite.
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="form-card">
+        <form method="POST" enctype="multipart/form-data">
+
+            <!-- IMAGE -->
+            <div class="form-group">
+                <label>Photo du produit</label>
+                <div class="image-upload-area" id="upload-area">
+                    <img id="img-preview" src="#" alt="preview">
+                    <div id="upload-placeholder">
+                        <div class="upload-icon">📸</div>
+                        <div class="upload-text">
+                            <strong>Cliquez ou glissez une image ici</strong>
+                            JPG, PNG, WEBP · Max 10 Mo
+                        </div>
+                    </div>
+                    <input type="file" name="image" id="image-input" accept="image/*">
+                </div>
+            </div>
+
+            <!-- NOM -->
+            <div class="form-group">
+                <label>Titre de l'annonce *</label>
+                <input type="text" name="nom_produit" class="form-control" placeholder="ex: iPhone 14 Pro Max 256Go, Tissu Bazin riche, Cours de mécanique…" required maxlength="100">
+            </div>
+
+            <!-- CATÉGORIE -->
+            <div class="form-group">
+                <label>Catégorie</label>
+                <div class="cat-grid">
+                    {% set cats = [('📱','Électronique'),('👗','Vêtements'),('🍎','Alimentation'),('🏠','Immobilier'),('🔧','Services'),('🏺','Artisanat'),('🌾','Agriculture'),('📦','Autre')] %}
+                    {% for ico, cat in cats %}
+                    <div>
+                        <input type="radio" name="categorie" id="cat-{{ loop.index }}" value="{{ cat }}" class="cat-radio" {% if loop.first %}checked{% endif %}>
+                        <label for="cat-{{ loop.index }}" class="cat-label">
+                            <span class="cat-ico">{{ ico }}</span>
+                            {{ cat }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- PRIX + DESCRIPTION -->
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Prix (FCFA) *</label>
+                    <input type="number" name="prix" class="form-control" placeholder="ex: 15000" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Ville</label>
+                    <input type="text" class="form-control" value="{{ session.get('ville', 'Bamako') }}" disabled style="opacity:0.5;" title="Modifiable dans votre profil">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="4" placeholder="Décrivez votre produit ou service : état, caractéristiques, conditions de vente…"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('mon_espace') }}" class="btn btn-ghost">← Annuler</a>
+                <button type="submit" class="btn btn-primary">Publier l'annonce ✨</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('image-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const preview = document.getElementById('img-preview');
+            const placeholder = document.getElementById('upload-placeholder');
+            const area = document.getElementById('upload-area');
+            preview.src = evt.target.result;
+            preview.style.display = 'block';
+            placeholder.style.display = 'none';
+            area.classList.add('has-image');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

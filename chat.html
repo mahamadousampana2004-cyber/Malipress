@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Messages – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.chat-layout {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: calc(100vh - 160px);
+    min-height: 500px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+}
+.chat-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+.chat-sidebar-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); font-family:'Syne',sans-serif; font-size:1rem; font-weight:700; }
+.contacts-list { flex:1; overflow-y:auto; }
+.contact-item { display:flex; align-items:center; gap:0.75rem; padding:0.9rem 1.25rem; text-decoration:none; color:inherit; border-bottom:1px solid rgba(255,255,255,0.04); transition:background 0.15s; }
+.contact-item:hover { background:rgba(255,255,255,0.04); }
+.contact-item.active { background:rgba(200,146,42,0.08); border-left:3px solid var(--or); }
+.contact-avatar { width:44px; height:44px; border-radius:50%; object-fit:cover; border:1px solid var(--border); flex-shrink:0; }
+.contact-name { font-weight:600; font-size:0.875rem; }
+.contact-role { font-size:0.75rem; color:var(--muted); }
+.no-contacts { padding:2rem 1.5rem; text-align:center; color:var(--muted); font-size:0.875rem; }
+.chat-main { display:flex; flex-direction:column; }
+.chat-header { padding:1rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:0.75rem; background:var(--surface2); }
+.chat-header-avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; border:1px solid var(--border); }
+.chat-partner-name { font-weight:700; font-size:0.95rem; }
+.chat-partner-role { font-size:0.75rem; color:var(--muted); }
+.messages-area { flex:1; overflow-y:auto; padding:1.5rem; display:flex; flex-direction:column; gap:0.75rem; }
+.message-bubble { max-width:70%; display:flex; flex-direction:column; }
+.message-bubble.mine { align-self:flex-end; align-items:flex-end; }
+.message-bubble.theirs { align-self:flex-start; align-items:flex-start; }
+.bubble-text { padding:0.65rem 1rem; border-radius:16px; font-size:0.875rem; line-height:1.55; word-break:break-word; }
+.mine .bubble-text { background:var(--or); color:var(--marine); border-bottom-right-radius:4px; }
+.theirs .bubble-text { background:var(--surface2); color:var(--blanc); border:1px solid var(--border); border-bottom-left-radius:4px; }
+.bubble-time { font-size:0.68rem; color:var(--muted); margin-top:0.25rem; padding:0 0.25rem; }
+.chat-input-area { padding:1rem 1.25rem; border-top:1px solid var(--border); display:flex; gap:0.75rem; align-items:flex-end; background:var(--surface2); }
+.chat-input { flex:1; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:0.7rem 1rem; color:var(--blanc); font-family:'DM Sans',sans-serif; font-size:0.9rem; resize:none; max-height:120px; transition:border-color 0.2s; }
+.chat-input:focus { outline:none; border-color:var(--or); }
+.chat-input::placeholder { color:var(--muted); }
+.send-btn { background:var(--or); border:none; border-radius:10px; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--marine); font-size:1.1rem; transition:all 0.2s; flex-shrink:0; }
+.send-btn:hover { background:var(--or-lt); }
+.chat-empty { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--muted); gap:0.75rem; padding:2rem; text-align:center; }
+@media(max-width:768px){ .chat-layout { grid-template-columns:1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;">
+    <h1 style="font-size:1.4rem;letter-spacing:-0.5px;">Messages</h1>
+    <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">← Marketplace</a>
+</div>
+
+<div class="chat-layout">
+    <div class="chat-sidebar">
+        <div class="chat-sidebar-header">💬 Conversations</div>
+        <div class="contacts-list">
+            {% if contacts %}
+                {% for c in contacts %}
+                <a href="{{ url_for('chat', destinataire_id=c['id']) }}" class="contact-item {% if partner_id == c['id'] %}active{% endif %}">
+                    <img src="{{ url_for('static', filename='uploads/' + (c['photo_profil'] or 'default_user.png')) }}"
+                         alt="{{ c['nom'] }}" class="contact-avatar"
+                         onerror="this.src='https://ui-avatars.com/api/?name={{ c['nom']|urlencode }}&background=1E2330&color=C8922A'">
+                    <div>
+                        <div class="contact-name">{{ c['nom'] }}</div>
+                        <div class="contact-role">{{ c['role'] }} · {{ c['ville'] or 'Bamako' }}</div>
+                    </div>
+                </a>
+                {% endfor %}
+            {% else %}
+                <div class="no-contacts">
+                    <div style="font-size:2rem;margin-bottom:0.5rem;opacity:0.3;">👥</div>
+                    <p>Aucune conversation. Contactez un vendeur depuis une annonce.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="chat-main">
+        {% if current_partner %}
+        <div class="chat-header">
+            <img src="{{ url_for('static', filename='uploads/' + (current_partner['photo_profil'] or 'default_user.png')) }}"
+                 alt="{{ current_partner['nom'] }}" class="chat-header-avatar"
+                 onerror="this.src='https://ui-avatars.com/api/?name={{ current_partner['nom']|urlencode }}&background=1E2330&color=C8922A'">
+            <div>
+                <div class="chat-partner-name">{{ current_partner['nom'] }}</div>
+                <div class="chat-partner-role">{{ current_partner['role'] }}</div>
+            </div>
+            <a href="{{ url_for('profil_vendeur', vendeur_id=current_partner['id']) }}" class="btn btn-ghost btn-sm" style="margin-left:auto;">Voir le profil →</a>
+        </div>
+
+        <div class="messages-area" id="messages-area">
+            {% if messages %}
+                {% for m in messages %}
+                <div class="message-bubble {% if m['expediteur_id'] == session['id'] %}mine{% else %}theirs{% endif %}">
+                    <div class="bubble-text">{{ m['contenu'] }}</div>
+                    <div class="bubble-time">{{ m['date_envoi'][11:16] if m.get('date_envoi') else '' }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div style="text-align:center;color:var(--muted);font-size:0.875rem;margin:auto;">Démarrez la conversation avec {{ current_partner['nom'] }} 👋</div>
+            {% endif %}
+        </div>
+
+        <div class="chat-input-area">
+            <textarea id="msg-input" class="chat-input" placeholder="Écrivez un message…" rows="1"></textarea>
+            <button class="send-btn" id="send-btn">➤</button>
+        </div>
+
+        {% else %}
+        <div class="chat-empty">
+            <div style="font-size:3.5rem;opacity:0.3;">💬</div>
+            <p>Sélectionnez une conversation ou contactez un vendeur depuis la marketplace.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">Explorer les annonces</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if current_partner %}
+<script>
+const partnerId = {{ partner_id }};
+const area = document.getElementById('messages-area');
+const input = document.getElementById('msg-input');
+
+function scrollBottom() { area.scrollTop = area.scrollHeight; }
+scrollBottom();
+
+input.addEventListener('input', function() { this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,120)+'px'; });
+input.addEventListener('keydown', function(e) { if(e.key==='Enter' && !e.shiftKey){e.preventDefault();sendMessage();} });
+document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+function escapeHtml(str) { return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function sendMessage() {
+    const content = input.value.trim();
+    if (!content) return;
+    fetch(`/envoyer-message/${partnerId}`, {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body:`content=${encodeURIComponent(content)}`
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const m = data.message;
+            const div = document.createElement('div');
+            div.className = 'message-bubble mine';
+            div.innerHTML = `<div class="bubble-text">${escapeHtml(m.contenu)}</div><div class="bubble-time">${m.date_envoi ? m.date_envoi.slice(11,16) : ''}</div>`;
+            area.appendChild(div);
+            input.value = ''; input.style.height = 'auto';
+            scrollBottom();
+        }
+    });
+}
+
+// Rafraîchissement toutes les 5s
+setInterval(() => {
+    fetch(window.location.href)
+    .then(r => r.text())
+    .then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const newArea = doc.getElementById('messages-area');
+        if (newArea && newArea.children.length > area.children.length) {
+            const atBottom = area.scrollHeight - area.clientHeight <= area.scrollTop + 50;
+            area.innerHTML = newArea.innerHTML;
+            if (atBottom) scrollBottom();
+        }
+    });
+}, 5000);
+</script>
+{% endif %}
+{% endblock %}

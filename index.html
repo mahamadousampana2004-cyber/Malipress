@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block title %}Marketplace – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+.page-title { font-size:1.6rem; letter-spacing:-0.5px; }
+.page-title span { color:var(--or-lt); }
+
+/* SEARCH BAR */
+.search-bar {
+    display:flex; gap:0.5rem;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:0.5rem;
+    max-width:600px; width:100%;
+}
+.search-bar input { flex:1; background:transparent; border:none; outline:none; color:var(--blanc); font-family:'DM Sans',sans-serif; font-size:0.9rem; padding:0 0.5rem; }
+.search-bar input::placeholder { color:var(--muted); }
+.search-bar button { background:var(--or); color:var(--marine); border:none; border-radius:8px; padding:0.45rem 1rem; font-weight:600; font-size:0.875rem; cursor:pointer; transition:background 0.2s; }
+.search-bar button:hover { background:var(--or-lt); }
+
+/* FILTERS */
+.filters { display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+.filter-chip {
+    padding:0.35rem 0.9rem;
+    border-radius:999px;
+    font-size:0.78rem; font-weight:600;
+    border:1px solid var(--border);
+    background:var(--surface);
+    color:rgba(247,244,238,0.65);
+    text-decoration:none;
+    transition:all 0.2s; cursor:pointer;
+}
+.filter-chip:hover, .filter-chip.active { border-color:var(--or); color:var(--or-lt); background:rgba(200,146,42,0.08); }
+
+/* GRID */
+.products-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); gap:1.5rem; }
+
+/* PRODUCT CARD */
+.product-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    overflow:hidden;
+    transition:all 0.3s;
+    text-decoration:none;
+    color:inherit;
+    display:flex; flex-direction:column;
+    position:relative;
+}
+.product-card:hover { transform:translateY(-4px); border-color:rgba(200,146,42,0.3); box-shadow:0 12px 32px rgba(0,0,0,0.3); }
+.product-card.premium { border-color:rgba(200,146,42,0.4); }
+.product-card.premium::before {
+    content:'★ PREMIUM';
+    position:absolute; top:10px; left:10px;
+    background:linear-gradient(135deg,var(--or),var(--or-lt));
+    color:var(--marine); font-size:0.62rem; font-weight:800; letter-spacing:0.08em;
+    padding:0.2rem 0.55rem; border-radius:999px;
+    z-index:2;
+}
+.card-image { position:relative; height:180px; overflow:hidden; background:var(--surface2); }
+.card-image img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s; }
+.product-card:hover .card-image img { transform:scale(1.05); }
+.card-image .no-img { width:100%; height:100%; display:flex; align-items:center; justify-content:center; font-size:3rem; opacity:0.3; }
+.fav-btn {
+    position:absolute; top:8px; right:8px; z-index:3;
+    background:rgba(15,17,23,0.7); border:none; border-radius:8px;
+    width:34px; height:34px; display:flex; align-items:center; justify-content:center;
+    cursor:pointer; color:var(--muted); font-size:1rem; text-decoration:none;
+    transition:all 0.2s;
+}
+.fav-btn:hover { background:rgba(200,146,42,0.2); color:var(--or-lt); }
+.card-body { padding:1rem 1rem 0.75rem; flex:1; }
+.card-cat { font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); margin-bottom:0.35rem; }
+.card-title { font-family:'Syne',sans-serif; font-size:0.95rem; font-weight:700; margin-bottom:0.5rem; line-height:1.35; }
+.card-desc { font-size:0.8rem; color:rgba(247,244,238,0.5); line-height:1.5; margin-bottom:0.75rem; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+.card-footer { padding:0.75rem 1rem; border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+.card-price { font-family:'Syne',sans-serif; font-size:1.05rem; font-weight:800; color:var(--or-lt); }
+.card-vendor { display:flex; align-items:center; gap:0.4rem; font-size:0.75rem; color:var(--muted); }
+.card-vendor img { width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid var(--border); }
+.card-vues { font-size:0.72rem; color:var(--muted); }
+
+/* EMPTY STATE */
+.empty-state { text-align:center; padding:5rem 2rem; }
+.empty-state .icon { font-size:4rem; margin-bottom:1rem; opacity:0.4; }
+.empty-state h3 { font-size:1.2rem; margin-bottom:0.5rem; }
+.empty-state p { color:var(--muted); margin-bottom:1.5rem; }
+
+.result-count { font-size:0.875rem; color:var(--muted); margin-bottom:1rem; }
+.result-count span { color:var(--blanc); font-weight:600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">Toutes les <span>annonces</span></h1>
+    {% if session.get('id') and session.get('role') != 'Client' %}
+    <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary">+ Publier une annonce</a>
+    {% elif not session.get('id') %}
+    <a href="{{ url_for('inscription') }}" class="btn btn-primary">+ Vendre sur MaliPress</a>
+    {% endif %}
+</div>
+
+<!-- BARRE DE RECHERCHE -->
+<form action="{{ url_for('recherche') }}" method="GET" style="margin-bottom:1.25rem;">
+    <div class="search-bar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2" style="flex-shrink:0;margin-left:0.25rem;">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" name="q" placeholder="Rechercher un produit, service, ville…" value="{{ search_query or '' }}">
+        <button type="submit">Chercher</button>
+    </div>
+</form>
+
+<!-- FILTRES CATÉGORIES -->
+<div class="filters">
+    <a href="{{ url_for('index') }}" class="filter-chip {% if not search_query %}active{% endif %}">Tout</a>
+    {% for cat in ['Électronique','Vêtements','Alimentation','Immobilier','Services','Artisanat','Agriculture','Autre'] %}
+    <a href="{{ url_for('recherche') }}?categorie={{ cat }}" class="filter-chip">{{ cat }}</a>
+    {% endfor %}
+</div>
+
+<!-- RÉSULTATS -->
+{% if produits %}
+<p class="result-count"><span>{{ produits|length }}</span> annonce{{ 's' if produits|length > 1 else '' }} trouvée{{ 's' if produits|length > 1 else '' }}</p>
+
+<div class="products-grid">
+    {% for p in produits %}
+    <div class="product-card {% if p.get('is_premium') or p.get('statut') == 'Premium' %}premium{% endif %}">
+        <!-- Image -->
+        <div class="card-image">
+            {% if p['image'] and p['image'] != 'default.png' %}
+                <img src="{{ url_for('static', filename=p['image']) }}" alt="{{ p['nom_produit'] }}" loading="lazy">
+            {% else %}
+                <div class="no-img">📦</div>
+            {% endif %}
+            {% if session.get('id') %}
+            <a href="{{ url_for('ajouter_favori', produit_id=p['id']) }}" class="fav-btn" title="Ajouter aux favoris">♡</a>
+            {% endif %}
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+            <div class="card-cat">{{ p.get('categorie') or 'Général' }}</div>
+            <div class="card-title">{{ p['nom_produit'] }}</div>
+            {% if p.get('description') %}
+            <div class="card-desc">{{ p['description'] }}</div>
+            {% endif %}
+        </div>
+
+        <!-- Footer -->
+        <div class="card-footer">
+            <div>
+                <div class="card-price">{{ "{:,}".format(p['prix']).replace(',', ' ') }} FCFA</div>
+                <div class="card-vues">👁 {{ p.get('vues', 0) }} vues</div>
+            </div>
+            <div class="card-vendor">
+                {% if p.get('vendeur_photo') and p['vendeur_photo'] != 'default_user.png' %}
+                    <img src="{{ url_for('static', filename='uploads/' + p['vendeur_photo']) }}" alt="">
+                {% else %}
+                    <div style="width:22px;height:22px;border-radius:50%;background:var(--marine-3);display:flex;align-items:center;justify-content:center;font-size:0.65rem;">👤</div>
+                {% endif %}
+                <div>
+                    <div>{{ p.get('nom_vendeur') or 'Vendeur' }}</div>
+                    {% if p.get('ville') %}<div style="color:var(--muted);font-size:0.7rem;">📍 {{ p['ville'] }}</div>{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Lien sur toute la carte -->
+        <a href="{{ url_for('details_produit', id=p['id']) }}" style="position:absolute;inset:0;z-index:1;"></a>
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <div class="icon">🔍</div>
+    <h3>Aucune annonce trouvée</h3>
+    <p>{% if search_query %}Aucun résultat pour "{{ search_query }}". Essayez d'autres mots-clés.{% else %}Soyez le premier à publier une annonce !{% endif %}</p>
+    {% if not session.get('id') %}
+    <a href="{{ url_for('inscription') }}" class="btn btn-primary">Créer un compte vendeur</a>
+    {% elif session.get('role') != 'Client' %}
+    <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary">Publier ma première annonce</a>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

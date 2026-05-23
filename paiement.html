@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}Passer Premium – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.paiement-page { max-width: 780px; margin: 0 auto; }
+.premium-hero {
+    background: linear-gradient(135deg, rgba(200,146,42,0.12) 0%, rgba(26,107,60,0.08) 100%);
+    border: 1px solid rgba(200,146,42,0.35);
+    border-radius: 20px;
+    padding: 2.5rem;
+    text-align: center;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+.premium-hero::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--or), var(--or-lt), var(--or));
+}
+.crown { font-size: 3.5rem; margin-bottom: 0.75rem; }
+.hero-title { font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.5rem; }
+.hero-sub { color: rgba(247,244,238,0.65); font-size:1rem; }
+.price-tag { font-size:3rem; font-weight:800; font-family:'Syne',sans-serif; color:var(--or-lt); margin:1rem 0 0.25rem; }
+.price-period { font-size:0.875rem; color:var(--muted); }
+
+.perks-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.75rem; margin:1.5rem 0; text-align:left; }
+.perk { display:flex; align-items:center; gap:0.75rem; font-size:0.875rem; }
+.perk-icon { width:28px; height:28px; border-radius:50%; background:rgba(200,146,42,0.15); display:flex; align-items:center; justify-content:center; font-size:0.9rem; flex-shrink:0; }
+
+.payment-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:2rem; }
+.payment-method {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.2s;
+}
+.payment-method:hover { border-color: rgba(200,146,42,0.35); }
+.method-logo { font-size: 2.5rem; margin-bottom: 0.5rem; }
+.method-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+.method-num { font-size: 1.1rem; font-weight: 800; color: var(--or-lt); letter-spacing: 1px; margin-bottom: 0.25rem; }
+.method-name-dest { font-size: 0.78rem; color: var(--muted); }
+
+.upload-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:2rem; }
+.upload-title { font-size:1.1rem; font-weight:700; margin-bottom:0.5rem; }
+.upload-sub { color:var(--muted); font-size:0.875rem; margin-bottom:1.5rem; }
+.steps-list { counter-reset: steps; display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; }
+.step-item { display:flex; align-items:flex-start; gap:0.75rem; font-size:0.875rem; counter-increment:steps; }
+.step-item::before { content:counter(steps); width:24px; height:24px; border-radius:50%; background:var(--or); color:var(--marine); font-weight:700; font-size:0.75rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+.image-drop-sm {
+    border: 2px dashed var(--border); border-radius:10px; padding:1.5rem;
+    text-align:center; cursor:pointer; transition:all 0.2s; position:relative;
+}
+.image-drop-sm:hover { border-color:var(--or); background:rgba(200,146,42,0.04); }
+.image-drop-sm input { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+#preuve-preview { width:100%; border-radius:8px; margin-top:0.75rem; display:none; max-height:160px; object-fit:cover; }
+
+@media(max-width:600px){
+    .perks-grid, .payment-grid { grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="paiement-page">
+    <div style="margin-bottom:1.25rem;">
+        <a href="{{ url_for('mon_espace') }}" style="color:var(--muted);text-decoration:none;font-size:0.875rem;">← Mon espace</a>
+    </div>
+
+    <!-- HERO -->
+    <div class="premium-hero">
+        <div class="crown">👑</div>
+        <h1 class="hero-title">Passez à Premium</h1>
+        <p class="hero-sub">Débloquez toutes les fonctionnalités de MaliPress</p>
+        <div class="price-tag">5 000 FCFA</div>
+        <div class="price-period">par mois · Activé sous 24h</div>
+
+        <div class="perks-grid">
+            <div class="perk"><div class="perk-icon">♾️</div> Publications illimitées</div>
+            <div class="perk"><div class="perk-icon">⭐</div> Positionnement prioritaire</div>
+            <div class="perk"><div class="perk-icon">👑</div> Badge Premium visible</div>
+            <div class="perk"><div class="perk-icon">📊</div> Statistiques avancées</div>
+            <div class="perk"><div class="perk-icon">🔔</div> Alertes de messages</div>
+            <div class="perk"><div class="perk-icon">🤝</div> Support prioritaire</div>
+        </div>
+    </div>
+
+    <!-- MÉTHODES DE PAIEMENT -->
+    <h2 style="font-size:1.1rem;margin-bottom:1rem;">1. Envoyez le paiement via</h2>
+    <div class="payment-grid">
+        <div class="payment-method">
+            <div class="method-logo">🟠</div>
+            <div class="method-name">Orange Money</div>
+            <div class="method-num">76 00 00 00</div>
+            <div class="method-name-dest">MaliPress Services</div>
+        </div>
+        <div class="payment-method">
+            <div class="method-logo">🔵</div>
+            <div class="method-name">Wave</div>
+            <div class="method-num">70 00 00 00</div>
+            <div class="method-name-dest">MaliPress Services</div>
+        </div>
+        <div class="payment-method">
+            <div class="method-logo">🟢</div>
+            <div class="method-name">Moov Money</div>
+            <div class="method-num">65 00 00 00</div>
+            <div class="method-name-dest">MaliPress Services</div>
+        </div>
+        <div class="payment-method" style="background:linear-gradient(135deg,rgba(200,146,42,0.06),var(--surface));border-color:rgba(200,146,42,0.2);">
+            <div class="method-logo">💵</div>
+            <div class="method-name">Espèces</div>
+            <div style="font-size:0.8rem;color:var(--muted);margin-top:0.4rem;">Bamako centre · Sur rendez-vous</div>
+        </div>
+    </div>
+
+    <!-- UPLOAD PREUVE -->
+    <div class="upload-card">
+        <h2 class="upload-title">2. Envoyez votre preuve de paiement</h2>
+        <p class="upload-sub">Une capture d'écran ou photo de votre reçu de paiement.</p>
+
+        <div class="steps-list">
+            <div class="step-item">Envoyez 5 000 FCFA au numéro correspondant</div>
+            <div class="step-item">Prenez une capture d'écran du reçu</div>
+            <div class="step-item">Téléchargez-la ci-dessous</div>
+            <div class="step-item">Votre compte sera activé sous 24h</div>
+        </div>
+
+        {% if user['statut'] == 'Premium' %}
+        <div style="background:rgba(45,155,90,0.12);border:1px solid rgba(45,155,90,0.25);border-radius:10px;padding:1rem;text-align:center;color:#6ee7a0;">
+            ✅ Vous êtes déjà Premium !
+            {% if user['date_expiration_premium'] %}
+            <div style="font-size:0.8rem;margin-top:0.3rem;opacity:0.7;">Expire le {{ user['date_expiration_premium'][:10] }}</div>
+            {% endif %}
+        </div>
+        {% else %}
+        <form method="POST" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Capture d'écran du paiement *</label>
+                <div class="image-drop-sm" id="drop-preuve">
+                    <input type="file" name="preuve_paiement" id="preuve-input" accept="image/*" required>
+                    <div style="font-size:1.8rem;opacity:0.35;margin-bottom:0.4rem;">📎</div>
+                    <div style="font-size:0.875rem;color:var(--muted);">Cliquez pour choisir votre capture d'écran</div>
+                    <img id="preuve-preview" src="#" alt="Aperçu">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;padding:0.8rem;font-size:0.95rem;">
+                📤 Envoyer la preuve de paiement
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const input = document.getElementById('preuve-input');
+if (input) {
+    input.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = document.getElementById('preuve-preview');
+                img.src = e.target.result;
+                img.style.display = 'block';
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+}
+</script>
+{% endblock %}

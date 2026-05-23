@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Modifier l'annonce – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.page-wrap { max-width: 700px; margin: 0 auto; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+.page-header p { color: var(--muted); margin-top: 0.35rem; }
+.form-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; }
+
+.image-preview-current {
+    border-radius: 12px; overflow: hidden; margin-bottom: 0.75rem;
+    background: var(--surface2); height: 200px;
+    display: flex; align-items: center; justify-content: center;
+}
+.image-preview-current img { width: 100%; height: 100%; object-fit: cover; }
+.image-preview-current .no-img { font-size: 4rem; opacity: 0.2; }
+
+.image-upload-area {
+    border: 2px dashed var(--border); border-radius: 10px; padding: 1.25rem 1rem;
+    text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+    font-size: 0.875rem; color: var(--muted);
+}
+.image-upload-area:hover { border-color: var(--or); }
+.image-upload-area input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media(max-width:600px){ .row-2 { grid-template-columns: 1fr; } }
+
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.form-actions .btn { flex: 1; justify-content: center; }
+
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; }
+@media(max-width:500px){ .cat-grid { grid-template-columns: repeat(2, 1fr); } }
+.cat-radio { display: none; }
+.cat-label { display:flex; flex-direction:column; align-items:center; gap:0.3rem; padding:0.65rem 0.4rem; border:1.5px solid var(--border); border-radius:10px; cursor:pointer; font-size:0.72rem; font-weight:600; text-align:center; transition:all 0.2s; }
+.cat-label .cat-ico { font-size:1.25rem; }
+.cat-radio:checked + .cat-label { border-color:var(--or); background:rgba(200,146,42,0.1); color:var(--or-lt); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Modifier l'annonce</h1>
+        <p>Mettez à jour les informations de votre produit</p>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" enctype="multipart/form-data">
+
+            <!-- IMAGE ACTUELLE -->
+            <div class="form-group">
+                <label>Image actuelle</label>
+                <div class="image-preview-current" id="img-container">
+                    {% if produit['image'] and produit['image'] != 'default.png' %}
+                        <img id="img-preview" src="{{ url_for('static', filename=produit['image']) }}" alt="{{ produit['nom_produit'] }}">
+                    {% else %}
+                        <div class="no-img" id="img-preview">📦</div>
+                    {% endif %}
+                </div>
+                <div class="image-upload-area">
+                    <input type="file" name="image" id="image-input" accept="image/*">
+                    📷 Cliquez pour remplacer l'image (optionnel)
+                </div>
+            </div>
+
+            <!-- NOM -->
+            <div class="form-group">
+                <label>Titre de l'annonce *</label>
+                <input type="text" name="nom_produit" class="form-control" value="{{ produit['nom_produit'] }}" required maxlength="100">
+            </div>
+
+            <!-- CATÉGORIE -->
+            <div class="form-group">
+                <label>Catégorie</label>
+                <div class="cat-grid">
+                    {% set cats = [('📱','Électronique'),('👗','Vêtements'),('🍎','Alimentation'),('🏠','Immobilier'),('🔧','Services'),('🏺','Artisanat'),('🌾','Agriculture'),('📦','Autre')] %}
+                    {% for ico, cat in cats %}
+                    <div>
+                        <input type="radio" name="categorie" id="cat-{{ loop.index }}" value="{{ cat }}" class="cat-radio" {% if produit['categorie'] == cat %}checked{% endif %}>
+                        <label for="cat-{{ loop.index }}" class="cat-label">
+                            <span class="cat-ico">{{ ico }}</span>{{ cat }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- PRIX -->
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Prix (FCFA) *</label>
+                    <input type="number" name="prix" class="form-control" value="{{ produit['prix'] }}" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>Vues</label>
+                    <input type="text" class="form-control" value="👁 {{ produit.get('vues', 0) }} vue(s)" disabled style="opacity:0.5;">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea name="description" class="form-control" rows="4">{{ produit['description'] or '' }}</textarea>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('mon_espace') }}" class="btn btn-ghost">← Annuler</a>
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications ✓</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('image-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const container = document.getElementById('img-container');
+            container.innerHTML = '<img src="' + evt.target.result + '" style="width:100%;height:100%;object-fit:cover;">';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

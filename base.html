@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MaliPress{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =============================================
+           MALIPRESS – Système de design officiel
+           Couleurs du drapeau malien : Vert · Or · Rouge
+           ============================================= */
+        :root {
+            /* Couleurs drapeau Mali */
+            --vert:      #14A44D;
+            --vert-dk:   #0E7A39;
+            --vert-lt:   #E8F5EE;
+            --or:        #FCD116;
+            --or-dk:     #D4A800;
+            --rouge:     #CE1126;
+            --rouge-lt:  #FFF0F2;
+            /* Couleurs logo */
+            --marine:    #1B2A4A;
+            --marine-lt: #243560;
+            --marine-xs: #F0F3F8;
+            /* Neutres */
+            --blanc:     #FFFFFF;
+            --gris-1:    #F7F8FC;
+            --gris-2:    #EEF0F6;
+            --gris-3:    #D1D5E0;
+            --gris-4:    #8892A4;
+            --texte:     #1B2A4A;
+            --texte-2:   #4A5568;
+            /* Ombres */
+            --ombre-sm:  0 1px 4px rgba(27,42,74,0.08);
+            --ombre-md:  0 4px 16px rgba(27,42,74,0.10);
+            --ombre-lg:  0 8px 32px rgba(27,42,74,0.12);
+            --radius:    10px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--gris-1);
+            color: var(--texte);
+            min-height: 100vh;
+            display: flex; flex-direction: column;
+        }
+        h1,h2,h3,h4 { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--marine); }
+
+        /* ── BANDE DRAPEAU (3 couleurs) ── */
+        .flag-bar {
+            display: flex;
+            height: 4px;
+            width: 100%;
+        }
+        .flag-bar span { flex: 1; }
+        .flag-bar .fb-vert  { background: var(--vert); }
+        .flag-bar .fb-or    { background: var(--or); }
+        .flag-bar .fb-rouge { background: var(--rouge); }
+
+        /* ── NAV ── */
+        nav {
+            background: var(--blanc);
+            box-shadow: var(--ombre-sm);
+            padding: 0 2rem;
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px;
+            position: sticky; top: 0; z-index: 200;
+        }
+        /* LOGO SVG inline */
+        .nav-logo {
+            display: flex; align-items: center; gap: 0.6rem;
+            text-decoration: none; flex-shrink: 0;
+        }
+        .logo-bird { width: 44px; height: 38px; }
+        .logo-text { display: flex; flex-direction: column; line-height: 1; }
+        .logo-mali  { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 800; color: var(--vert); letter-spacing: -0.5px; }
+        .logo-press { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 800; color: var(--marine); letter-spacing: -0.5px; margin-top: -2px; }
+        .logo-tagline { font-size: 0.58rem; color: var(--gris-4); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 1px; }
+
+        .nav-links { display: flex; align-items: center; gap: 0.15rem; }
+        .nav-links a {
+            color: var(--texte-2); text-decoration: none;
+            font-size: 0.875rem; font-weight: 500;
+            padding: 0.45rem 0.8rem; border-radius: 8px;
+            transition: all 0.18s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover { color: var(--vert); background: var(--vert-lt); }
+        .nav-links a.active { color: var(--vert); font-weight: 600; }
+        .nav-links .btn-nav-pub {
+            background: var(--vert); color: var(--blanc) !important;
+            padding: 0.45rem 1.1rem; font-weight: 600; border-radius: 8px;
+            transition: all 0.18s;
+        }
+        .nav-links .btn-nav-pub:hover { background: var(--vert-dk); box-shadow: 0 2px 8px rgba(20,164,77,0.3); }
+        .nav-links .btn-nav-login {
+            border: 1.5px solid var(--gris-3); color: var(--marine) !important;
+            padding: 0.4rem 1rem; border-radius: 8px; font-weight: 600;
+        }
+        .nav-links .btn-nav-login:hover { border-color: var(--vert); color: var(--vert) !important; background: var(--vert-lt); }
+        .unread-dot {
+            display: inline-block; width: 8px; height: 8px;
+            background: var(--rouge); border-radius: 50%;
+            margin-left: 4px; vertical-align: middle;
+        }
+
+        /* ── FLASH MESSAGES ── */
+        .flash-zone { padding: 0.75rem 2rem 0; max-width: 1280px; margin: 0 auto; width: 100%; }
+        .flash {
+            display: flex; align-items: center; gap: 0.6rem;
+            padding: 0.75rem 1.1rem; border-radius: var(--radius);
+            font-size: 0.875rem; margin-bottom: 0.5rem;
+            animation: fadeDown 0.3s ease;
+        }
+        .flash-ok  { background: var(--vert-lt); border: 1px solid rgba(20,164,77,0.25); color: var(--vert-dk); }
+        .flash-err { background: var(--rouge-lt); border: 1px solid rgba(206,17,38,0.2);  color: var(--rouge); }
+        .flash-inf { background: #FFF8E1; border: 1px solid rgba(252,209,22,0.4); color: #8a6700; }
+        @keyframes fadeDown { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ── MAIN ── */
+        main { flex: 1; padding: 2rem; max-width: 1280px; margin: 0 auto; width: 100%; }
+
+        /* ── BOUTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.4rem;
+            padding: 0.55rem 1.25rem; border-radius: 8px;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.875rem; font-weight: 600;
+            border: none; cursor: pointer; text-decoration: none;
+            transition: all 0.18s;
+        }
+        .btn-primary { background: var(--vert); color: var(--blanc); }
+        .btn-primary:hover { background: var(--vert-dk); box-shadow: 0 3px 10px rgba(20,164,77,0.3); transform: translateY(-1px); }
+        .btn-marine  { background: var(--marine); color: var(--blanc); }
+        .btn-marine:hover { background: var(--marine-lt); }
+        .btn-or      { background: var(--or); color: var(--marine); }
+        .btn-or:hover { background: var(--or-dk); }
+        .btn-rouge   { background: var(--rouge-lt); color: var(--rouge); border: 1px solid rgba(206,17,38,0.2); }
+        .btn-rouge:hover { background: rgba(206,17,38,0.15); }
+        .btn-ghost   { background: var(--blanc); color: var(--texte-2); border: 1.5px solid var(--gris-3); }
+        .btn-ghost:hover { border-color: var(--vert); color: var(--vert); }
+        .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; }
+        .btn-lg { padding: 0.75rem 2rem; font-size: 1rem; }
+
+        /* ── CARTES ── */
+        .card {
+            background: var(--blanc); border: 1px solid var(--gris-2);
+            border-radius: 12px; overflow: hidden;
+            box-shadow: var(--ombre-sm);
+        }
+        .card-body { padding: 1.5rem; }
+
+        /* ── FORMULAIRES ── */
+        .form-group { margin-bottom: 1.25rem; }
+        .form-group label {
+            display: block; font-size: 0.8rem; font-weight: 700;
+            color: var(--texte-2); text-transform: uppercase;
+            letter-spacing: 0.06em; margin-bottom: 0.4rem;
+        }
+        .form-control {
+            width: 100%; background: var(--blanc);
+            border: 1.5px solid var(--gris-3); border-radius: 8px;
+            padding: 0.65rem 0.9rem; color: var(--texte);
+            font-family: 'Plus Jakarta Sans', sans-serif; font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-control:focus { outline: none; border-color: var(--vert); box-shadow: 0 0 0 3px rgba(20,164,77,0.1); }
+        .form-control::placeholder { color: var(--gris-4); }
+        select.form-control { cursor: pointer; }
+
+        /* ── BADGES ── */
+        .badge { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+        .badge-premium { background: rgba(252,209,22,0.18); color: #8a6700; border: 1px solid rgba(252,209,22,0.4); }
+        .badge-gratuit { background: var(--gris-2); color: var(--gris-4); border: 1px solid var(--gris-3); }
+        .badge-admin   { background: rgba(206,17,38,0.1); color: var(--rouge); border: 1px solid rgba(206,17,38,0.2); }
+        .badge-vert    { background: var(--vert-lt); color: var(--vert-dk); border: 1px solid rgba(20,164,77,0.2); }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--marine);
+            color: rgba(255,255,255,0.65);
+            padding: 2rem;
+        }
+        .footer-inner {
+            max-width: 1280px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 1rem; flex-wrap: wrap;
+        }
+        .footer-logo { display: flex; align-items: center; gap: 0.5rem; }
+        .footer-mali  { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 800; color: var(--vert); }
+        .footer-press { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 800; color: var(--blanc); }
+        footer a { color: rgba(255,255,255,0.65); text-decoration: none; }
+        footer a:hover { color: var(--or); }
+        .footer-links { display: flex; gap: 1.5rem; font-size: 0.8rem; }
+        .footer-copy { font-size: 0.78rem; }
+
+        /* ── RESPONSIVE ── */
+        @media(max-width:768px) {
+            nav { padding: 0 1rem; }
+            main { padding: 1rem; }
+            .nav-links a:not(.btn-nav-pub):not(.btn-nav-login) { display: none; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- BANDE DRAPEAU -->
+<div class="flag-bar">
+    <span class="fb-vert"></span>
+    <span class="fb-or"></span>
+    <span class="fb-rouge"></span>
+</div>
+
+<!-- NAVIGATION -->
+<nav>
+    <a href="{{ url_for('bienvenue') }}" class="nav-logo">
+        <!-- Logo SVG oiseau inspiré du logo réel -->
+        <svg class="logo-bird" viewBox="0 0 88 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Corps de l'oiseau -->
+            <path d="M44 10 C50 6, 62 4, 70 12 C76 18, 74 28, 66 32 L50 38 L44 10Z" fill="#14A44D"/>
+            <!-- Aile supérieure verte -->
+            <path d="M44 10 L20 4 L30 20 L44 10Z" fill="#14A44D"/>
+            <!-- Aile jaune -->
+            <path d="M44 14 L16 14 L26 26 L44 18Z" fill="#FCD116"/>
+            <!-- Aile rouge -->
+            <path d="M44 20 L14 22 L24 34 L44 26Z" fill="#CE1126"/>
+            <!-- Corps marine/bas -->
+            <path d="M50 38 L66 32 L60 52 L44 54 Z" fill="#1B2A4A"/>
+            <!-- Journal/pages -->
+            <rect x="34" y="36" width="20" height="26" rx="2" fill="#1B2A4A" opacity="0.9"/>
+            <rect x="37" y="40" width="14" height="2" rx="1" fill="white" opacity="0.7"/>
+            <rect x="37" y="44" width="11" height="2" rx="1" fill="white" opacity="0.5"/>
+            <rect x="37" y="48" width="13" height="2" rx="1" fill="white" opacity="0.5"/>
+            <!-- Tête -->
+            <circle cx="68" cy="14" r="7" fill="#14A44D"/>
+            <circle cx="70" cy="12" r="2" fill="white"/>
+            <circle cx="70.5" cy="11.5" r="1" fill="#1B2A4A"/>
+            <!-- Bec -->
+            <path d="M74 16 L80 14 L74 18Z" fill="#FCD116"/>
+        </svg>
+        <div>
+            <div style="display:flex;gap:0px;">
+                <span class="logo-mali">MALI</span><span class="logo-press">PRESS</span>
+            </div>
+            <div class="logo-tagline">La Marketplace du Mali</div>
+        </div>
+    </a>
+
+    <div class="nav-links">
+        <a href="{{ url_for('index') }}">Accueil</a>
+        {% if session.get('id') %}
+            <a href="{{ url_for('mon_espace') }}">Mon Espace</a>
+            <a href="{{ url_for('chat') }}">
+                Messages
+                {% if session.get('unread', 0) %}<span class="unread-dot"></span>{% endif %}
+            </a>
+            <a href="{{ url_for('mes_favoris') }}">Favoris</a>
+            {% if session.get('role') == 'Admin' %}
+                <a href="{{ url_for('admin_panel') }}" style="color:var(--rouge)!important;font-weight:600;">Admin</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" class="btn-nav-login btn-nav-pub" style="background:var(--rouge)!important;">Déconnexion</a>
+        {% else %}
+            <a href="{{ url_for('login') }}" class="btn-nav-login">Connexion</a>
+            <a href="{{ url_for('inscription') }}" class="btn-nav-pub">S'inscrire</a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+<div class="flash-zone">
+    {% with messages = get_flashed_messages() %}
+        {% for msg in messages %}
+        <div class="flash flash-inf">ℹ️ {{ msg }}</div>
+        {% endfor %}
+    {% endwith %}
+</div>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+    <div class="footer-inner">
+        <div class="footer-logo">
+            <span class="footer-mali">MALI</span><span class="footer-press">PRESS</span>
+            <span style="font-size:0.75rem;margin-left:0.5rem;opacity:0.5;">· La Marketplace du Mali</span>
+        </div>
+        <div class="footer-links">
+            <a href="{{ url_for('index') }}">Marketplace</a>
+            <a href="{{ url_for('inscription') }}">S'inscrire</a>
+            <a href="{{ url_for('login') }}">Connexion</a>
+        </div>
+        <div class="footer-copy">© 2024 MaliPress · Fait au 🇲🇱 Mali</div>
+    </div>
+</footer>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

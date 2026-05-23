@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}Modifier mon profil – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.page-wrap { max-width: 700px; margin: 0 auto; }
+.page-header { margin-bottom: 2rem; }
+.page-header h1 { font-size: 1.8rem; letter-spacing: -0.5px; }
+.page-header p { color: var(--muted); margin-top: 0.35rem; }
+
+.profile-form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 2rem;
+}
+
+.avatar-section {
+    display: flex; align-items: center; gap: 1.5rem;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.25rem;
+    margin-bottom: 1.75rem;
+}
+.current-avatar {
+    width: 80px; height: 80px; border-radius: 50%;
+    object-fit: cover; border: 3px solid var(--border);
+    flex-shrink: 0;
+}
+.avatar-info h4 { font-size: 0.9rem; margin-bottom: 0.25rem; }
+.avatar-info p { font-size: 0.78rem; color: var(--muted); margin-bottom: 0.75rem; }
+.avatar-info input[type="file"] { font-size: 0.8rem; color: var(--muted); }
+
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media(max-width:600px){ .row-2 { grid-template-columns: 1fr; } }
+
+.form-actions { display: flex; gap: 0.75rem; margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.form-actions .btn { flex: 1; justify-content: center; }
+
+.preview-img {
+    width: 80px; height: 80px; border-radius: 50%;
+    object-fit: cover; border: 3px solid var(--or);
+    display: none; flex-shrink: 0;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+    <div class="page-header">
+        <h1>Modifier mon profil</h1>
+        <p>Mettez à jour vos informations personnelles</p>
+    </div>
+
+    <div class="profile-form-card">
+        <form method="POST" enctype="multipart/form-data">
+
+            <!-- PHOTO -->
+            <div class="avatar-section">
+                <img
+                    id="current-avatar"
+                    src="{{ url_for('static', filename='uploads/' + (user['photo_profil'] or 'default_user.png')) }}"
+                    alt="{{ user['nom'] }}"
+                    class="current-avatar"
+                    onerror="this.src='https://ui-avatars.com/api/?name={{ user['nom']|urlencode }}&background=1E2330&color=C8922A'">
+                <img id="preview-avatar" class="preview-img" src="#" alt="preview">
+                <div class="avatar-info">
+                    <h4>Photo de profil</h4>
+                    <p>JPG, PNG · Max 5 Mo</p>
+                    <input type="file" name="photo" id="photo-input" accept="image/*">
+                </div>
+            </div>
+
+            <!-- NOM + EMAIL -->
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" name="nom" class="form-control" value="{{ user['nom'] }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" class="form-control" value="{{ user['email'] or '' }}" placeholder="votre@email.com">
+                </div>
+            </div>
+
+            <!-- MÉTIER + VILLE -->
+            <div class="row-2">
+                <div class="form-group">
+                    <label>Métier / Domaine</label>
+                    <input type="text" name="metier" class="form-control" value="{{ user['metier'] or '' }}" placeholder="ex: Menuisier, Photographe…">
+                </div>
+                <div class="form-group">
+                    <label>Ville</label>
+                    <select name="ville" class="form-control">
+                        {% for v in ['Bamako','Sikasso','Ségou','Mopti','Gao','Tombouctou','Kayes','Koulikoro'] %}
+                        <option value="{{ v }}" {% if user['ville'] == v %}selected{% endif %}>{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <!-- INFO NON-MODIFIABLE -->
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:1rem;font-size:0.83rem;color:var(--muted);">
+                📱 Téléphone : <strong style="color:var(--blanc);">{{ user['telephone'] }}</strong> &nbsp;·&nbsp;
+                🏷️ Rôle : <strong style="color:var(--blanc);">{{ user['role'] }}</strong> &nbsp;·&nbsp;
+                👑 Statut : <strong style="color:{% if user['statut'] == 'Premium' %}var(--or-lt){% else %}var(--blanc){% endif %};">{{ user['statut'] }}</strong>
+            </div>
+
+            <div class="form-actions">
+                <a href="{{ url_for('mon_espace') }}" class="btn btn-ghost">← Annuler</a>
+                <button type="submit" class="btn btn-primary">Enregistrer les modifications ✓</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('photo-input').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            const preview = document.getElementById('preview-avatar');
+            const current = document.getElementById('current-avatar');
+            preview.src = evt.target.result;
+            preview.style.display = 'block';
+            current.style.display = 'none';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

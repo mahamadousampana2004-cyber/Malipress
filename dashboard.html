@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Mon Espace – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.dashboard { display:grid; grid-template-columns:280px 1fr; gap:2rem; align-items:start; }
+@media(max-width:900px){ .dashboard { grid-template-columns:1fr; } }
+
+/* SIDEBAR */
+.sidebar { display:flex; flex-direction:column; gap:1rem; }
+.profile-card {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:1.75rem;
+    text-align:center;
+    position:relative;
+}
+.profile-card.premium-card { border-color:rgba(200,146,42,0.5); background:linear-gradient(160deg, rgba(200,146,42,0.08) 0%, var(--surface) 60%); }
+.profile-avatar {
+    width:90px; height:90px; border-radius:50%; object-fit:cover;
+    border:3px solid var(--border);
+    margin:0 auto 1rem;
+    display:block;
+}
+.profile-avatar.premium-avatar { border-color:var(--or); box-shadow:0 0 0 4px rgba(200,146,42,0.15); }
+.profile-name { font-family:'Syne',sans-serif; font-size:1.1rem; font-weight:700; margin-bottom:0.25rem; }
+.profile-role { font-size:0.8rem; color:var(--muted); margin-bottom:1rem; }
+.premium-crown {
+    background:linear-gradient(135deg,var(--or),var(--or-lt));
+    color:var(--marine);
+    font-size:0.72rem; font-weight:800; letter-spacing:0.06em;
+    padding:0.3rem 0.8rem; border-radius:999px;
+    display:inline-block; margin-bottom:0.75rem;
+}
+.expiry-note { font-size:0.75rem; color:var(--muted); margin-top:0.5rem; }
+.profile-actions { display:flex; flex-direction:column; gap:0.5rem; margin-top:1rem; }
+.profile-actions a { text-align:center; }
+
+.sidebar-nav { background:var(--surface); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+.sidebar-nav a {
+    display:flex; align-items:center; gap:0.75rem;
+    padding:0.85rem 1.25rem;
+    color:rgba(247,244,238,0.7);
+    text-decoration:none; font-size:0.875rem; font-weight:500;
+    border-bottom:1px solid var(--border);
+    transition:all 0.2s;
+}
+.sidebar-nav a:last-child { border-bottom:none; }
+.sidebar-nav a:hover { background:rgba(255,255,255,0.04); color:var(--blanc); }
+.sidebar-nav a .icon { font-size:1.1rem; width:20px; text-align:center; }
+.sidebar-nav a .badge-count { margin-left:auto; background:var(--red); color:#fff; font-size:0.65rem; font-weight:700; border-radius:999px; padding:1px 6px; }
+
+/* MAIN CONTENT */
+.content-area { display:flex; flex-direction:column; gap:1.5rem; }
+
+.stats-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:1rem; }
+.stat-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    padding:1.25rem; text-align:center;
+}
+.stat-card .num { font-family:'Syne',sans-serif; font-size:1.8rem; font-weight:800; color:var(--or-lt); }
+.stat-card .lbl { font-size:0.78rem; color:var(--muted); margin-top:0.2rem; }
+
+/* SECTION */
+.section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1rem; }
+.section-header h2 { font-size:1.1rem; }
+
+/* PRODUCTS LIST */
+.products-table { display:flex; flex-direction:column; gap:0.75rem; }
+.product-row {
+    background:var(--surface); border:1px solid var(--border); border-radius:12px;
+    display:flex; align-items:center; gap:1rem; padding:0.75rem 1rem;
+    transition:border-color 0.2s;
+}
+.product-row:hover { border-color:rgba(200,146,42,0.25); }
+.product-thumb {
+    width:56px; height:56px; border-radius:8px; object-fit:cover;
+    background:var(--surface2); flex-shrink:0;
+    display:flex; align-items:center; justify-content:center; font-size:1.5rem;
+}
+.product-thumb img { width:100%; height:100%; border-radius:8px; object-fit:cover; }
+.product-info { flex:1; min-width:0; }
+.product-info .name { font-weight:600; font-size:0.9rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.product-info .meta { font-size:0.78rem; color:var(--muted); margin-top:0.15rem; }
+.product-actions { display:flex; gap:0.4rem; flex-shrink:0; }
+
+.upgrade-banner {
+    background:linear-gradient(135deg, rgba(200,146,42,0.12), rgba(26,107,60,0.08));
+    border:1px solid rgba(200,146,42,0.3);
+    border-radius:16px; padding:1.5rem;
+    display:flex; align-items:center; gap:1.5rem;
+}
+.upgrade-banner .icon { font-size:2.5rem; flex-shrink:0; }
+.upgrade-banner h3 { font-size:1rem; font-weight:700; margin-bottom:0.25rem; }
+.upgrade-banner p { font-size:0.83rem; color:var(--muted); }
+
+.empty-products { text-align:center; padding:3rem 1rem; color:var(--muted); }
+.empty-products .icon { font-size:3rem; opacity:0.3; margin-bottom:0.75rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="profile-card {% if user['statut'] == 'Premium' %}premium-card{% endif %}">
+            {% if user['statut'] == 'Premium' %}<div class="premium-crown">👑 Compte Premium</div>{% endif %}
+            <img
+                src="{{ url_for('static', filename='uploads/' + (user['photo_profil'] or 'default_user.png')) }}"
+                alt="{{ user['nom'] }}"
+                class="profile-avatar {% if user['statut'] == 'Premium' %}premium-avatar{% endif %}"
+                onerror="this.src='https://ui-avatars.com/api/?name={{ user['nom']|urlencode }}&background=1E2330&color=C8922A&size=90'">
+            <div class="profile-name">{{ user['nom'] }}</div>
+            <div class="profile-role">{{ user['role'] }} · 📍 {{ user['ville'] or 'Bamako' }}</div>
+            {% if user['metier'] %}<div style="font-size:0.8rem;color:var(--muted);">{{ user['metier'] }}</div>{% endif %}
+            {% if user['statut'] == 'Premium' and user['date_expiration_premium'] %}
+            <div class="expiry-note">⏳ Expire le {{ user['date_expiration_premium'][:10] }}</div>
+            {% endif %}
+            <div class="profile-actions">
+                <a href="{{ url_for('modifier_profil') }}" class="btn btn-ghost btn-sm">✏️ Modifier le profil</a>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            {% if user['role'] != 'Client' %}
+            <a href="{{ url_for('ajouter_produit') }}"><span class="icon">➕</span> Publier une annonce</a>
+            {% endif %}
+            <a href="{{ url_for('chat') }}">
+                <span class="icon">💬</span> Messages
+                {% if unread_count > 0 %}<span class="badge-count">{{ unread_count }}</span>{% endif %}
+            </a>
+            <a href="{{ url_for('mes_favoris') }}"><span class="icon">❤️</span> Mes favoris</a>
+            {% if user['statut'] != 'Premium' and user['role'] != 'Client' %}
+            <a href="{{ url_for('paiement') }}" style="color:var(--or-lt)"><span class="icon">👑</span> Passer Premium</a>
+            {% endif %}
+            {% if user['role'] == 'Admin' %}
+            <a href="{{ url_for('admin_panel') }}" style="color:#f99"><span class="icon">⚙️</span> Panel Admin</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}" style="color:var(--muted)"><span class="icon">🚪</span> Déconnexion</a>
+        </nav>
+    </aside>
+
+    <!-- MAIN -->
+    <div class="content-area">
+
+        <!-- STATS -->
+        {% if user['role'] != 'Client' %}
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="num">{{ items|length }}</div>
+                <div class="lbl">Publications</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ items|sum(attribute='vues') if items else 0 }}</div>
+                <div class="lbl">Vues totales</div>
+            </div>
+            <div class="stat-card">
+                <div class="num">{{ unread_count }}</div>
+                <div class="lbl">Messages non lus</div>
+            </div>
+            <div class="stat-card">
+                <div class="num" style="font-size:1rem;padding-top:0.2rem;">{{ user['statut'] }}</div>
+                <div class="lbl">Statut</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- UPGRADE BANNER -->
+        {% if user['statut'] != 'Premium' and user['role'] != 'Client' %}
+        <div class="upgrade-banner">
+            <div class="icon">👑</div>
+            <div style="flex:1">
+                <h3>Passez Premium pour seulement 5 000 FCFA/mois</h3>
+                <p>Publications illimitées · Positionnement prioritaire · Badge Premium</p>
+            </div>
+            <a href="{{ url_for('paiement') }}" class="btn btn-primary" style="flex-shrink:0;">Activer →</a>
+        </div>
+        {% endif %}
+
+        <!-- MES PRODUITS -->
+        {% if user['role'] != 'Client' %}
+        <div>
+            <div class="section-header">
+                <h2>Mes annonces <span style="color:var(--muted);font-weight:400;">({{ items|length }})</span></h2>
+                <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary btn-sm">+ Ajouter</a>
+            </div>
+
+            {% if items %}
+            <div class="products-table">
+                {% for item in items %}
+                <div class="product-row">
+                    <div class="product-thumb">
+                        {% if item['image'] and item['image'] != 'default.png' %}
+                            <img src="{{ url_for('static', filename=item['image']) }}" alt="" onerror="this.parentElement.textContent='📦'">
+                        {% else %}
+                            📦
+                        {% endif %}
+                    </div>
+                    <div class="product-info">
+                        <div class="name">{{ item['nom_produit'] }}</div>
+                        <div class="meta">{{ "{:,}".format(item['prix']).replace(',', ' ') }} FCFA · 👁 {{ item['vues'] }} vue{{ 's' if item['vues'] != 1 else '' }}</div>
+                    </div>
+                    <div class="product-actions">
+                        <a href="{{ url_for('details_produit', id=item['id']) }}" class="btn btn-ghost btn-sm" title="Voir">👁</a>
+                        <a href="{{ url_for('modifier_produit', id=item['id']) }}" class="btn btn-ghost btn-sm" title="Modifier">✏️</a>
+                        <a href="{{ url_for('supprimer_produit', id=item['id']) }}" class="btn btn-danger btn-sm" title="Supprimer" onclick="return confirm('Supprimer cette annonce ?')">🗑</a>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-products">
+                <div class="icon">📭</div>
+                <p>Vous n'avez pas encore d'annonces.</p>
+                <a href="{{ url_for('ajouter_produit') }}" class="btn btn-primary" style="margin-top:1rem;">Publier ma première annonce</a>
+            </div>
+            {% endif %}
+        </div>
+        {% else %}
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:2rem;text-align:center;">
+            <div style="font-size:3rem;margin-bottom:1rem;">🛍️</div>
+            <h3 style="font-size:1.1rem;margin-bottom:0.5rem;">Explorez la marketplace</h3>
+            <p style="color:var(--muted);margin-bottom:1.25rem;">Découvrez des produits et services de vendeurs maliens.</p>
+            <a href="{{ url_for('index') }}" class="btn btn-primary">Explorer les annonces</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

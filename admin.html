@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+{% block title %}Panel Admin – MaliPress{% endblock %}
+
+{% block extra_css %}
+<style>
+        /* Couleurs drapeau Mali – système complet */
+        :root {
+            --vert: #14A44D; --vert-dk: #0E7A39; --vert-lt: #E8F5EE;
+            --or: #FCD116;   --or-lt: #FFF8CC;   --or-dk: #D4A800;
+            --rouge: #CE1126; --rouge-lt: #FFF0F2;
+            --marine: #1B2A4A; --marine-2: #243560; --marine-3: #2E3D5E;
+            --surface: #FFFFFF; --surface2: #F7F8FC;
+            --blanc: #FFFFFF; --gris-1: #F7F8FC; --gris-2: #EEF0F6;
+            --gris-3: #D1D5E0; --muted: #8892A4; --texte: #1B2A4A; --texte-2: #4A5568;
+            --border: #EEF0F6; --radius: 10px;
+        }
+.admin-layout { display:grid; grid-template-columns:220px 1fr; gap:1.5rem; align-items:start; }
+@media(max-width:900px){ .admin-layout { grid-template-columns:1fr; } }
+
+.admin-nav { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; position:sticky; top:80px; }
+.admin-nav-title { padding:1rem 1.25rem; font-size:0.72rem; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--border); }
+.admin-nav a { display:flex; align-items:center; gap:0.6rem; padding:0.75rem 1.25rem; text-decoration:none; color:rgba(247,244,238,0.7); font-size:0.875rem; font-weight:500; border-bottom:1px solid rgba(255,255,255,0.04); transition:all 0.15s; }
+.admin-nav a:hover { background:rgba(255,255,255,0.04); color:var(--blanc); }
+.admin-nav a.active { color:var(--or-lt); background:rgba(200,146,42,0.07); }
+.admin-nav a:last-child { border-bottom:none; }
+
+.stats-row { display:grid; grid-template-columns:repeat(4,1fr); gap:1rem; margin-bottom:1.5rem; }
+@media(max-width:700px){ .stats-row { grid-template-columns:1fr 1fr; } }
+.stat-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:1.25rem; }
+.stat-num { font-family:'Syne',sans-serif; font-size:2rem; font-weight:800; color:var(--or-lt); }
+.stat-lbl { font-size:0.78rem; color:var(--muted); margin-top:0.2rem; }
+.stat-icon { font-size:1.5rem; margin-bottom:0.5rem; }
+
+.section-title { font-size:1.05rem; font-weight:700; margin-bottom:1rem; display:flex; align-items:center; gap:0.5rem; }
+.section-title .count { font-size:0.78rem; font-weight:400; color:var(--muted); }
+
+/* PREUVES */
+.preuves-grid { display:flex; flex-direction:column; gap:0.75rem; margin-bottom:2rem; }
+.preuve-card { background:var(--surface); border:1px solid rgba(200,146,42,0.25); border-radius:12px; padding:1.25rem; display:flex; align-items:center; gap:1rem; }
+.preuve-img { width:80px; height:60px; border-radius:8px; object-fit:cover; border:1px solid var(--border); flex-shrink:0; cursor:pointer; transition:transform 0.2s; }
+.preuve-img:hover { transform:scale(1.05); }
+.preuve-info { flex:1; }
+.preuve-name { font-weight:700; font-size:0.9rem; }
+.preuve-meta { font-size:0.78rem; color:var(--muted); margin-top:0.2rem; }
+.preuve-actions { display:flex; gap:0.5rem; flex-shrink:0; }
+.btn-validate { background:rgba(45,155,90,0.15); color:#6ee7a0; border:1px solid rgba(45,155,90,0.3); border-radius:8px; padding:0.4rem 0.9rem; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.btn-validate:hover { background:rgba(45,155,90,0.3); }
+.btn-reject { background:rgba(192,57,43,0.12); color:#f99; border:1px solid rgba(192,57,43,0.25); border-radius:8px; padding:0.4rem 0.75rem; font-size:0.8rem; font-weight:600; cursor:pointer; transition:all 0.2s; }
+.btn-reject:hover { background:rgba(192,57,43,0.25); }
+
+/* USERS TABLE */
+.users-table { width:100%; border-collapse:collapse; }
+.users-table th { text-align:left; font-size:0.72rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--muted); padding:0.6rem 0.75rem; border-bottom:1px solid var(--border); }
+.users-table td { padding:0.75rem; border-bottom:1px solid rgba(255,255,255,0.04); vertical-align:middle; font-size:0.875rem; }
+.users-table tr:hover td { background:rgba(255,255,255,0.02); }
+.user-cell { display:flex; align-items:center; gap:0.6rem; }
+.user-avatar-sm { width:34px; height:34px; border-radius:50%; object-fit:cover; border:1px solid var(--border); flex-shrink:0; }
+.user-name { font-weight:600; }
+.user-tel { font-size:0.75rem; color:var(--muted); }
+.actions-cell { display:flex; gap:0.35rem; flex-wrap:wrap; }
+
+.role-select { background:var(--surface2); border:1px solid var(--border); border-radius:6px; color:var(--blanc); font-size:0.78rem; padding:0.25rem 0.4rem; cursor:pointer; }
+.role-select:focus { outline:none; border-color:var(--or); }
+
+/* IMAGE MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:999; align-items:center; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-img { max-width:90vw; max-height:90vh; border-radius:12px; object-fit:contain; }
+.modal-close { position:absolute; top:1rem; right:1rem; background:rgba(255,255,255,0.1); border:none; color:#fff; font-size:1.5rem; width:40px; height:40px; border-radius:50%; cursor:pointer; }
+
+.empty-note { color:var(--muted); font-size:0.875rem; padding:1.5rem; text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:10px; }
+
+/* Tabs */
+.admin-tabs { display:flex; gap:0.25rem; border-bottom:1px solid var(--border); margin-bottom:1.5rem; }
+.admin-tab { padding:0.6rem 1.25rem; font-size:0.875rem; font-weight:600; color:var(--muted); text-decoration:none; border-bottom:2px solid transparent; transition:all 0.2s; cursor:pointer; background:none; border-top:none; border-left:none; border-right:none; font-family:'DM Sans',sans-serif; }
+.admin-tab:hover { color:var(--blanc); }
+.admin-tab.active { color:var(--or-lt); border-bottom-color:var(--or-lt); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+
+    <!-- NAV ADMIN -->
+    <aside class="admin-nav">
+        <div class="admin-nav-title">⚙️ Administration</div>
+        <a href="#stats" class="admin-nav-link active">📊 Statistiques</a>
+        <a href="#preuves" class="admin-nav-link">💰 Preuves de paiement <span style="background:var(--red);color:#fff;font-size:0.65rem;font-weight:700;border-radius:999px;padding:1px 5px;margin-left:4px;">{{ preuves|length }}</span></a>
+        <a href="#users" class="admin-nav-link">👥 Utilisateurs</a>
+        <a href="{{ url_for('index') }}" class="admin-nav-link">🏪 Marketplace</a>
+        <a href="{{ url_for('mon_espace') }}" class="admin-nav-link">🏠 Mon espace</a>
+    </aside>
+
+    <!-- CONTENU -->
+    <div>
+
+        <!-- STATS -->
+        <div id="stats" style="margin-bottom:2rem;">
+            <h2 class="section-title">📊 Vue d'ensemble</h2>
+            <div class="stats-row">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-num">{{ stats.total_users }}</div>
+                    <div class="stat-lbl">Utilisateurs</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👑</div>
+                    <div class="stat-num" style="color:var(--or-lt);">{{ stats.total_premium }}</div>
+                    <div class="stat-lbl">Comptes Premium</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <div class="stat-num">{{ stats.total_produits }}</div>
+                    <div class="stat-lbl">Annonces</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💬</div>
+                    <div class="stat-num">{{ stats.total_messages }}</div>
+                    <div class="stat-lbl">Messages</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PREUVES DE PAIEMENT -->
+        <div id="preuves" style="margin-bottom:2rem;">
+            <h2 class="section-title">
+                💰 Preuves de paiement en attente
+                <span class="count">({{ preuves|length }})</span>
+            </h2>
+
+            {% if preuves %}
+            <div class="preuves-grid">
+                {% for p in preuves %}
+                <div class="preuve-card" id="preuve-{{ p['id'] }}">
+                    <img
+                        src="{{ url_for('static', filename='uploads/' + p['image_path']) }}"
+                        alt="Preuve" class="preuve-img"
+                        onclick="openModal(this.src)"
+                        onerror="this.style.display='none'">
+                    <div class="preuve-info">
+                        <div class="preuve-name">{{ p['nom_vendeur'] }}</div>
+                        <div class="preuve-meta">📞 {{ p['telephone'] }} · 📅 {{ p['date_envoi'][:10] if p.get('date_envoi') else '' }}</div>
+                        <div class="preuve-meta" style="margin-top:0.2rem;">Statut : {{ p['statut_paiement'] }}</div>
+                    </div>
+                    <div class="preuve-actions">
+                        <button class="btn-validate" onclick="validerPreuve({{ p['id'] }})">
+                            ✅ Valider
+                        </button>
+                        <button class="btn-reject" onclick="refuserPreuve({{ p['id'] }})">
+                            ✕ Refuser
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-note">✅ Aucune preuve en attente de validation.</div>
+            {% endif %}
+        </div>
+
+        <!-- USERS -->
+        <div id="users">
+            <h2 class="section-title">
+                👥 Utilisateurs
+                <span class="count">({{ users|length }})</span>
+            </h2>
+            <div style="overflow-x:auto;">
+                <table class="users-table">
+                    <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Rôle</th>
+                            <th>Statut</th>
+                            <th>Ville</th>
+                            <th>Inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <img
+                                        src="{{ url_for('static', filename='uploads/' + (u['photo_profil'] or 'default_user.png')) }}"
+                                        alt="" class="user-avatar-sm"
+                                        onerror="this.src='https://ui-avatars.com/api/?name={{ u['nom']|urlencode }}&background=1E2330&color=C8922A&size=34'">
+                                    <div>
+                                        <div class="user-name">{{ u['nom'] }}</div>
+                                        <div class="user-tel">{{ u['telephone'] }}</div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('changer_role', user_id=u['id']) }}" style="display:inline;">
+                                    <select name="role" class="role-select" onchange="this.form.submit()">
+                                        {% for r in ['Client','Vendeur','Prestataire','Fournisseur','Admin'] %}
+                                        <option value="{{ r }}" {% if u['role'] == r %}selected{% endif %}>{{ r }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </form>
+                            </td>
+                            <td>
+                                {% if u['statut'] == 'Premium' %}
+                                    <span class="badge badge-premium">★ Premium</span>
+                                {% else %}
+                                    <span class="badge badge-gratuit">Gratuit</span>
+                                {% endif %}
+                            </td>
+                            <td style="color:var(--muted);">{{ u['ville'] or '—' }}</td>
+                            <td style="color:var(--muted);font-size:0.8rem;">{{ u['date_inscription'][:10] if u.get('date_inscription') else '—' }}</td>
+                            <td>
+                                <div class="actions-cell">
+                                    {% if u['statut'] != 'Premium' %}
+                                    <a href="{{ url_for('activer_premium', user_id=u['id']) }}"
+                                       class="btn btn-primary btn-sm" title="Activer Premium">👑</a>
+                                    {% endif %}
+                                    <a href="{{ url_for('profil_vendeur', vendeur_id=u['id']) }}"
+                                       class="btn btn-ghost btn-sm" title="Voir profil">👁</a>
+                                    {% if u['id'] != session['id'] %}
+                                    <form method="POST" action="{{ url_for('supprimer_user', user_id=u['id']) }}" style="display:inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                onclick="return confirm('Supprimer {{ u['nom'] }} ? Cette action est irréversible.')"
+                                                title="Supprimer">🗑</button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- MODAL IMAGE -->
+<div class="modal-overlay" id="img-modal" onclick="closeModal()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <img id="modal-img" class="modal-img" src="" alt="Preuve de paiement">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function openModal(src) {
+    document.getElementById('modal-img').src = src;
+    document.getElementById('img-modal').classList.add('open');
+}
+function closeModal() {
+    document.getElementById('img-modal').classList.remove('open');
+}
+
+function validerPreuve(id) {
+    if (!confirm('Valider ce paiement et activer le compte Premium ?')) return;
+    fetch(`/api/valider-preuve/${id}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const card = document.getElementById(`preuve-${id}`);
+            card.style.opacity = '0.4';
+            card.querySelector('.preuve-actions').innerHTML = '<span style="color:#6ee7a0;font-size:0.8rem;font-weight:600;">✅ Validé</span>';
+            setTimeout(() => card.remove(), 1500);
+        } else {
+            alert('Erreur : ' + data.message);
+        }
+    });
+}
+
+function refuserPreuve(id) {
+    if (!confirm('Refuser cette preuve de paiement ?')) return;
+    fetch(`/api/refuser-preuve/${id}`, { method: 'POST' })
+    .then(r => r.json())
+    .then(data => {
+        if (data.status === 'success') {
+            const card = document.getElementById(`preuve-${id}`);
+            card.style.opacity = '0.4';
+            card.querySelector('.preuve-actions').innerHTML = '<span style="color:#f99;font-size:0.8rem;font-weight:600;">✕ Refusé</span>';
+            setTimeout(() => card.remove(), 1500);
+        } else {
+            alert('Erreur : ' + data.message);
+        }
+    });
+}
+</script>
+{% endblock %}
